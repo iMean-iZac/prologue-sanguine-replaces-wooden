@@ -1,5 +1,5 @@
 // Optional: add declarations for extra APIs you have verified in your game build.
-// The shared UE/PuerTS/global declarations come from @pbz-mod-loader/game-api.
+// The shared UE/PuerTS/global declarations come from vendor/game-api (the SDK game types, downloaded by scripts/fetch-game-api.cjs).
 // Use `declare module 'ue' { ... }` to extend them without copying the SDK.
 
 declare module 'ue' {

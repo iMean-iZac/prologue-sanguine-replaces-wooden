@@ -3,12 +3,12 @@
     "target": "ES2020",
     "module": "CommonJS",
     "lib": ["ES2020"],
-    "types": ["@pbz-mod-loader/game-api"],
+    "types": [],
     "strict": true,
     "noEmitOnError": true,
     "forceConsistentCasingInFileNames": true,
     "rootDir": "src",
     "outDir": "dist/prologue-sanguine-replaces-wooden"
   },
-  "include": ["src/**/*.ts", "types/**/*.d.ts"]
+  "include": ["vendor/game-api/index.d.ts", "src/**/*.ts", "types/**/*.d.ts"]
 }

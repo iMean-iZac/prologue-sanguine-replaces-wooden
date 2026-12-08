@@ -11,7 +11,6 @@
     "build": "npm run clean && tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@pbz-mod-loader/game-api": "file:vendor/game-api",
     "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "^5.1.2",
     "typescript": "7.0.2",

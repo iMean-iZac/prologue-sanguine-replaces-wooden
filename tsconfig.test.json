@@ -7,11 +7,11 @@
     "moduleResolution": "Bundler",
     "skipLibCheck": true,
     "types": [
-      "@pbz-mod-loader/game-api",
       "node"
     ]
   },
   "include": [
+    "vendor/game-api/index.d.ts",
     "src/**/*.ts",
     "types/**/*.d.ts",
     "test/**/*.ts"

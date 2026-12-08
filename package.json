@@ -1,0 +1,20 @@
+{
+  "name": "prologue-sanguine-replaces-wooden",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "clean": "node scripts/clean.cjs",
+    "build": "npm run clean && tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@pbz-mod-loader/game-api": "file:vendor/game-api",
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "typescript": "7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

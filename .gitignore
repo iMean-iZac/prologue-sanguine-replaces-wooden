@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+coverage/
+release-check/
+
+# SDK game types, downloaded by scripts/fetch-game-api.cjs (not stored here: marked UNLICENSED)
+vendor/game-api/

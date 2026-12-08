@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MOD_ID: prologue-sanguine-replaces-wooden
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Fetch the SDK game types (not stored in this repo)
+        run: node scripts/fetch-game-api.cjs
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Verify mod output
+        run: |
+          test -f "dist/$MOD_ID/main.js" || { echo "::error::dist/$MOD_ID/main.js was not produced"; exit 1; }
+          if find dist -name '*.ts' | grep -q .; then
+            echo "::error::.ts files found in dist; the loader prefers main.ts over main.js"; exit 1
+          fi
+
+      - name: Package like a release (checks the zip layout and checksums)
+        run: scripts/package-release.sh "$MOD_ID" "ci-${GITHUB_SHA::7}" release-check
+
+      - name: Upload built mod
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.MOD_ID }}-${{ github.sha }}
+          path: dist/
+          retention-days: 14

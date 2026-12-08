@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+env:
+  MOD_ID: prologue-sanguine-replaces-wooden
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check tag matches package.json version
+        run: |
+          PKG_VERSION="v$(node -p "require('./package.json').version")"
+          if [ "$PKG_VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $PKG_VERSION"; exit 1
+          fi
+
+      - name: Fetch the SDK game types (not stored in this repo)
+        run: node scripts/fetch-game-api.cjs
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (includes type check)
+        run: npm run build
+
+      - name: Package mod zip and checksums
+        run: |
+          scripts/package-release.sh "$MOD_ID" "$GITHUB_REF_NAME"
+          echo "ZIP=$MOD_ID-$GITHUB_REF_NAME.zip" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$ZIP" SHA256SUMS \
+            --title "$MOD_ID $GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag

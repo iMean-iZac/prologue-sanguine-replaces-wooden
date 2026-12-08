@@ -1,0 +1,153 @@
+# Prologue Sanguine Replaces Wooden Sanguine
+
+A [PBZModLoader](docs/TEMPLATE-NOTES.zh-CN.md) mod for **Phantom Blade Zero**. The **Wooden Sanguine**
+fights and looks like the **Sanguine (HeiMoShang)** you wield in the Prologue's final fight, while
+staying a starter weapon.
+
+What v1.0 changes, in memory only (nothing is written to game files or saves):
+
+- **Moves:** the Wooden Sanguine (`Weapon_Hun_WoodenSword`) uses the Prologue Sanguine's moveset
+  (`Weapon_Hun_HeiMoShang_Prologue`): attacks, combos, switch attacks and draw.
+- **Look:** the Prologue Sanguine's blade, scabbard and swing trail.
+- **Balance:** it keeps its own damage multipliers (0.8, against 1.0 for the default Sanguine and
+  1.62 for the Prologue one) and doesn't get the Infernal Red passive.
+- **Unchanged:** its name and inventory picture, its sounds, and every other weapon, including the
+  default Sanguine.
+
+The changes apply when the game starts, before a save loads. If you turn the mod on or off during play
+(`mods.ini` + Alt+F5), reload your save without saving to see the change. Next ideas are in
+[docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Requirements
+
+- **Players:** Phantom Blade Zero with PBZModLoader 0.3.4-preview or newer. Nothing else.
+- **Developers:** Node.js 22 or newer and npm, plus Git.
+
+## Install (players)
+
+1. Download `prologue-sanguine-replaces-wooden-vX.Y.Z.zip` from the [Releases](../../releases) page.
+2. Quit the game.
+3. Install it:
+   - **With UEMM:** add the zip as a mod. It's laid out for the game root.
+   - **By hand:** extract the zip into the game folder, the one that contains `ProjectPBZ/`.
+   Either way, the final path is
+   `ProjectPBZ/PBZModLoader/mods/prologue-sanguine-replaces-wooden/main.js`.
+4. Start the game.
+
+**Verify your download (optional).** Each release has a `SHA256SUMS` file next to the zip. In
+PowerShell, run `Get-FileHash .\prologue-sanguine-replaces-wooden-vX.Y.Z.zip` and compare the hash
+with the one in `SHA256SUMS` (letter case doesn't matter). The zip also puts this README and a
+`SHA256SUMS` in `ProjectPBZ/PBZModLoader/mods/`, next to the mod folder (not inside it, so the loader
+ignores them). That `SHA256SUMS` lists the hash of this README and of each mod file.
+
+To update, quit the game and replace the whole `prologue-sanguine-replaces-wooden` folder; don't merge old and new files.
+To disable, set `prologue-sanguine-replaces-wooden=0` under `[Mods]` in `ProjectPBZ/PBZModLoader/mods.ini`.
+To uninstall, quit the game and delete the folder.
+
+## Develop
+
+```powershell
+node scripts/fetch-game-api.cjs   # first time: download the SDK game types into vendor/game-api/ (needs Git)
+npm ci          # install exact dependency versions (first time, or after package-lock.json changes)
+npm run check   # strict type check of the mod and the tests, no output
+npm test        # unit tests with coverage (fails under 90% line coverage)
+npm run build   # clean dist/, type check, and write dist/prologue-sanguine-replaces-wooden/*.js
+```
+
+The SDK game types (`@pbz-mod-loader/game-api`, TypeScript declarations generated from the game) are not stored in
+this repository: they are marked UNLICENSED. `scripts/fetch-game-api.cjs` downloads them from the
+[PBZModLoader SDK](https://github.com/zoneoflkf/PBZModLoader) (`templates/ts-mod/vendor/game-api`) at a pinned
+commit. They are only used to build; the mod zip never contains them.
+
+`src/main.ts` is the entry point. Modules under `src/` are imported with relative paths
+(`import { x } from './x'`) and are all copied into the mod folder by the build.
+
+### Code layout and unit tests
+
+Only `src/ueGame.ts` calls game APIs. Everything else works on the plain data types in `src/game.ts`,
+so it can be tested without the game. Unit tests live in `test/` and run with [Vitest](https://vitest.dev).
+The game's `ue` and `puerts` modules don't exist outside the game, so `vitest.config.mts` replaces them
+with the fakes in `test/stubs/`.
+
+Every log line starts with `[PBZMOD] prologue-sanguine-replaces-wooden [LEVEL]`. Lines are queued and written at
+most 40 per second because the loader's log buffer is small; the mod only logs when something changes.
+
+### Test in game
+
+The full in-game test plan, with every case and its pass criteria, is in
+[docs/testing/e2e-test-cases.md](docs/testing/e2e-test-cases.md). Record each round in
+[docs/testing/results/](docs/testing/results/).
+
+1. `npm run build`.
+2. Copy `dist/prologue-sanguine-replaces-wooden/` into `ProjectPBZ/PBZModLoader/mods/`.
+   Copy the folder itself, not `dist/`.
+3. In game, press **Alt+F5** to hot reload all mods. No restart needed.
+4. Read the log at `ProjectPBZ/PBZModLoader/loader.log` and search for
+   `[PBZMOD] prologue-sanguine-replaces-wooden`. Useful search terms: `reload complete`, `reload blocked`, `stopped`.
+
+Rules the loader enforces (details in the [template notes](docs/TEMPLATE-NOTES.zh-CN.md)):
+
+- The mod starts by running `main.js` top to bottom. Export a `stop()` that clears every timer and
+  event subscription, or hot reload is blocked.
+- If the entry script throws on load, the loader won't retry it until you restart the game.
+- Never leave a `main.ts` in the installed folder: the loader prefers it over `main.js`.
+- Mod code runs inside the game (PuerTS), not Node. Don't use `fs`, `process` or `window`.
+
+### Game API types
+
+`vendor/game-api/` holds SDK 0.3.3 type declarations generated from the game (Steam build
+`CL-302256_JKS-17280`). Import from `'ue'` and `'puerts'` for autocompletion.
+Don't edit the generated files. Put declarations for APIs you've verified yourself in `types/custom.d.ts`.
+Generated types are not proof an API works at runtime; check in game. See
+the SDK README in `vendor/game-api/README.md` once downloaded.
+
+## Workflow
+
+- `master` always builds. Do work on a branch (`feature/...`, `fix/...`), open a pull request into `master`,
+  and merge when CI is green and you've tested in game.
+- **CI** (`.github/workflows/ci.yml`) runs on every push and pull request: install, type check, unit tests, build,
+  and a check that `main.js` was produced. The built mod is attached to each run as a downloadable
+  artifact for 14 days.
+- **Releases** (`.github/workflows/release.yml`): bump `version` in `package.json`, merge it, then tag
+  that commit and push the tag. Replace `X.Y.Z` with the new version (for this release, `1.0.0`):
+
+  ```powershell
+  npm version X.Y.Z --no-git-tag-version   # updates package.json and package-lock.json
+  git commit -am "Release vX.Y.Z"
+  # after merging into master:
+  git checkout master; git pull
+  git tag vX.Y.Z
+  git push origin vX.Y.Z
+  ```
+
+  The workflow refuses to release if the tag doesn't match `package.json`. It builds the mod and publishes
+  a GitHub Release with `prologue-sanguine-replaces-wooden-vX.Y.Z.zip` and `SHA256SUMS` (the zip's hash).
+  The zip holds `ProjectPBZ/PBZModLoader/mods/prologue-sanguine-replaces-wooden/` (`main.js` and its
+  modules only), with this README and a `SHA256SUMS` of all those files next to it in `mods/`, so UEMM or a manual extract at the game root
+  puts it in place. Packaging is done by `scripts/package-release.sh`, which CI also runs on every push.
+
+## Project layout
+
+```text
+src/main.ts                   Mod entry point
+src/mod.ts                    Timer, startup and stop() wiring
+src/probe.ts                  Stage 1 probe logic (game-independent)
+src/swap.ts                   Moveset and look swaps: apply, re-apply, restore (game-independent)
+src/damage.ts                 Stage 4 damage probe: logs multipliers, quality and weapon power (game-independent)
+src/settings.ts               Settings (Enabled, Prologue look, Damage scale), their defaults and the Mods Menu entry (game-independent)
+src/modsMenu.ts               Registers the settings with Mods Menu and passes saved changes to the mod
+src/damageScale.ts            Damage scale: scales the Wooden Sanguine's multipliers from saved originals (game-independent)
+src/ueGame.ts                 The only file that calls game APIs (reads and edits configs)
+src/game.ts                   Data types shared by the logic and the game adapter
+src/logger.ts, src/names.ts   Logging and name helpers
+test/                         Unit tests; test/stubs/ fakes the 'ue' and 'puerts' modules
+docs/testing/                 In-game end-to-end test cases and test round results
+types/custom.d.ts             Your own verified API declarations
+vendor/game-api/              Generated UE / PuerTS types (SDK, types only; downloaded, not stored)
+scripts/fetch-game-api.cjs    Downloads vendor/game-api/ from the PBZModLoader SDK (pinned commit)
+scripts/clean.cjs             Cleans dist/ before each build
+scripts/package-release.sh    Builds the release zip (UEMM layout) and SHA256SUMS
+docs/TEMPLATE-NOTES.zh-CN.md  Original SDK template notes (Chinese): loader rules, UI text tips
+.github/                      CI, release workflow, PR template
+dist/prologue-sanguine-replaces-wooden/    Build output (not committed)
+```

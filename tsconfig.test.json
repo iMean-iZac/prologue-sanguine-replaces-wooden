@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "skipLibCheck": true,
+    "types": [
+      "@pbz-mod-loader/game-api",
+      "node"
+    ]
+  },
+  "include": [
+    "src/**/*.ts",
+    "types/**/*.d.ts",
+    "test/**/*.ts"
+  ]
+}

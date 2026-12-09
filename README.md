@@ -1,6 +1,6 @@
 # Prologue Sanguine Replaces Wooden Sanguine
 
-A [PBZModLoader](https://www.nexusmods.com/phantombladezero/mods/113) mod for **Phantom Blade Zero**.
+A [PBZModLoader](https://openmods.nexus/mods/kintaromodding/phantombladezero_pbzmodloader) mod for **Phantom Blade Zero**.
 The **Wooden Sanguine** fights and looks like the **Sanguine (HeiMoShang)** you wield in the Prologue's
 final fight, while staying a starter weapon.
 
@@ -26,7 +26,8 @@ change. The damage scale applies on your next hit. Next ideas are in [docs/ROADM
 
 - **Players:**
   - Phantom Blade Zero.
-  - [PBZModLoader](https://www.nexusmods.com/phantombladezero/mods/113) 1.0.5 or newer.
+  - [PBZModLoader](https://openmods.nexus/mods/kintaromodding/phantombladezero_pbzmodloader) v2.2.0 or newer (KintaroModding's build, GPL-3.0). It is based on
+    [the original PBZModLoader by zoneoflkf](https://www.nexusmods.com/phantombladezero/mods/113).
   - Optional: [Mods Menu](https://www.nexusmods.com/phantombladezero/mods/149) 1.4.0 or newer
     (API 5), for the in-game settings. The mod registers through the API described in its
     Mod author section. Without Mods Menu the mod uses the defaults: Enabled On, Prologue look On,
@@ -80,8 +81,8 @@ sets all three back. Mods Menu saves the values in
 | | Version |
 | --- | --- |
 | Phantom Blade Zero | Steam build 26936481 |
-| [PBZModLoader](https://www.nexusmods.com/phantombladezero/mods/113) | 1.0.5 |
-| [Mods Menu](https://www.nexusmods.com/phantombladezero/mods/149) | 1.4.0 (API 5) |
+| [PBZModLoader](https://openmods.nexus/mods/kintaromodding/phantombladezero_pbzmodloader) (KintaroModding) | v2.2.0 |
+| [Mods Menu](https://www.nexusmods.com/phantombladezero/mods/149) | 1.4.0 and 1.5.0 (API 5) |
 | [UEMM](https://www.nexusmods.com/phantombladezero/mods/2) | 2.6.0 |
 | UE4SS (installed with UEMM, needed by Mods Menu) | v4.0.0 (`30afe5ff`) |
 | [Damage Lab](https://www.nexusmods.com/phantombladezero/mods/548) (testing only) | 1.0.1 |
@@ -217,8 +218,9 @@ checked by hand in game before it was merged:
 ## Thanks
 
 - **S-GAME**, for making such a wonderful game.
-- **zoneoflkf**, for [PBZModLoader](https://www.nexusmods.com/phantombladezero/mods/113) and its
+- **zoneoflkf**, for the original [PBZModLoader](https://www.nexusmods.com/phantombladezero/mods/113) and its
   [SDK](https://github.com/zoneoflkf/PBZModLoader), and for answering my licence questions.
+- **KintaroModding**, for the [PBZModLoader build](https://openmods.nexus/mods/kintaromodding/phantombladezero_pbzmodloader) this mod runs on.
 - The authors of [Mods Menu](https://www.nexusmods.com/phantombladezero/mods/149),
   [UEMM](https://www.nexusmods.com/phantombladezero/mods/2) and
   [Damage Lab](https://www.nexusmods.com/phantombladezero/mods/548).

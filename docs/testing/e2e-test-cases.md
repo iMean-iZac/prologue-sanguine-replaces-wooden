@@ -21,8 +21,8 @@ All paths start from the game's `ProjectPBZ` folder. For a default Steam install
 ### Keep `mods.ini` complete
 
 Only change the line for this mod. If the `[Loader]` section (with `Version=1`) is missing, hot reload
-fails with `hot reload preparation failed: Unsupported config version`. The default file from
-PBZModLoader 1.0.5 is:
+fails with `hot reload preparation failed: Unsupported config version`. The default file used in
+these tests is:
 
 ```ini
 [Loader]
@@ -42,7 +42,7 @@ Use `prologue-sanguine-replaces-wooden=0` to disable the mod, `1` (or no line) t
 
 | Requirement | Needed for | Required? |
 | --- | --- | --- |
-| PBZModLoader 1.0.5 installed, game launched once so `ProjectPBZ/PBZModLoader/` exists | Everything | Yes |
+| PBZModLoader v2.2.0 (KintaroModding) installed, game launched once so `ProjectPBZ/PBZModLoader/` exists | Everything | Yes |
 | A save (any point in the game) where you hold the **Wooden Sanguine** | All cases except S1-8 | Yes |
 | A save just before the **Prologue final fight** (Sanguine) | S1-8 only | Optional |
 

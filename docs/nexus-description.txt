@@ -13,7 +13,7 @@ Everything happens in memory while the game runs: nothing is written to game fil
 
 [size=4][b]Requirements[/b][/size]
 [list]
-[*][url=https://www.nexusmods.com/phantombladezero/mods/113]PBZModLoader[/url] 1.0.5 or newer
+[*][url=https://openmods.nexus/mods/kintaromodding/phantombladezero_pbzmodloader]PBZModLoader[/url] v2.2.0 or newer (KintaroModding's build, based on [url=https://www.nexusmods.com/phantombladezero/mods/113]the original by zoneoflkf[/url])
 [*]Optional: [url=https://www.nexusmods.com/phantombladezero/mods/149]Mods Menu[/url] 1.4.0 or newer, for the in-game settings. Without it the mod uses the defaults.
 [/list]
 
@@ -38,8 +38,8 @@ A toggle changed during play shows after you reload your save (without saving).
 [size=4][b]Tested with[/b][/size]
 [list]
 [*]Phantom Blade Zero, Steam build 26936481
-[*]PBZModLoader 1.0.5
-[*]Mods Menu 1.4.0 (API 5)
+[*]PBZModLoader v2.2.0 (KintaroModding)
+[*]Mods Menu 1.4.0 and 1.5.0 (API 5)
 [*]UEMM 2.6.0
 [*]UE4SS v4.0.0 (30afe5ff), installed with UEMM
 [*][url=https://www.nexusmods.com/phantombladezero/mods/548]Damage Lab[/url] 1.0.1, to measure the damage scale (not needed to play)
@@ -51,7 +51,8 @@ Developed with Claude Opus 5.5 (Anthropic), with every in-game change checked by
 [size=4][b]Thanks[/b][/size]
 [list]
 [*][b]S-GAME[/b], for making such a wonderful game.
-[*][b]zoneoflkf[/b], for PBZModLoader and its SDK.
+[*][b]zoneoflkf[/b], for the original PBZModLoader and its SDK.
+[*][b]KintaroModding[/b], for the PBZModLoader build this mod runs on.
 [*]The authors of Mods Menu, UEMM and Damage Lab.
 [/list]
 

@@ -6,6 +6,6 @@
   "games": ["phantom-blade-zero"],
   "tags": ["gameplay"],
   "cover": "docs/cover.webp",
-  "requires": ["PBZModLoader 1.0.5 or newer", "Optional: Mods Menu 1.4.0 or newer"],
+  "requires": ["PBZModLoader v2.2.0 or newer (KintaroModding)", "Optional: Mods Menu 1.4.0 or newer"],
   "gameVersions": ["Steam build 26936481"]
 }

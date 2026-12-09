@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openmods.nexus/openmods.schema.json",
+  "openmods": 1,
+  "name": "Prologue Sanguine Replaces Wooden Sanguine",
+  "summary": "The Wooden Sanguine fights and looks like the Sanguine from the Prologue's final fight, while staying a starter weapon. Optional Mods Menu settings: on/off, look, damage scale.",
+  "games": ["phantom-blade-zero"],
+  "tags": ["gameplay"],
+  "cover": "docs/cover.webp",
+  "requires": ["PBZModLoader v2.2.0 or newer (KintaroModding)", "Optional: Mods Menu 1.4.0 or newer"],
+  "gameVersions": ["Steam build 26936481"]
+}

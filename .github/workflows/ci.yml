@@ -51,11 +51,14 @@ jobs:
           fi
 
       - name: Package like a release (checks the zip layout and checksums)
-        run: scripts/package-release.sh "$MOD_ID" "ci-${GITHUB_SHA::7}" release-check
+        run: scripts/package-release.sh "$MOD_ID" "ci-$GITHUB_SHA" release-check
 
-      - name: Upload built mod
+      # The zip is uploaded as is (not zipped again), so the download from the run page is the
+      # same UEMM-ready zip a release publishes: ProjectPBZ/PBZModLoader/mods/<mod-id>/ and README.md.
+      - name: Upload the mod zip (UEMM layout)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ env.MOD_ID }}-${{ github.sha }}
-          path: dist/
+          path: release-check/${{ env.MOD_ID }}-ci-${{ github.sha }}.zip
+          archive: false
+          if-no-files-found: error
           retention-days: 14

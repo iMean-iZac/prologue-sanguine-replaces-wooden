@@ -21,8 +21,8 @@ All paths start from the game's `ProjectPBZ` folder. For a default Steam install
 ### Keep `mods.ini` complete
 
 Only change the line for this mod. If the `[Loader]` section (with `Version=1`) is missing, hot reload
-fails with `hot reload preparation failed: Unsupported config version`. The default file from
-PBZModLoader 1.0.5 is:
+fails with `hot reload preparation failed: Unsupported config version`. The default file used in
+these tests is:
 
 ```ini
 [Loader]
@@ -42,7 +42,7 @@ Use `prologue-sanguine-replaces-wooden=0` to disable the mod, `1` (or no line) t
 
 | Requirement | Needed for | Required? |
 | --- | --- | --- |
-| PBZModLoader 1.0.5 installed, game launched once so `ProjectPBZ/PBZModLoader/` exists | Everything | Yes |
+| PBZModLoader v2.2.0 (KintaroModding) installed, game launched once so `ProjectPBZ/PBZModLoader/` exists | Everything | Yes |
 | A save (any point in the game) where you hold the **Wooden Sanguine** | All cases except S1-8 | Yes |
 | A save just before the **Prologue final fight** (Sanguine) | S1-8 only | Optional |
 
@@ -50,10 +50,10 @@ The Wooden Sanguine can still be wielded after the Prologue, so any save holding
 
 ## Each test round
 
-1. Get the build: download the CI artifact from the pull request's checks, or run `npm ci` then
-   `npm run build`.
-2. Quit the game. Copy the `prologue-sanguine-replaces-wooden` folder (not `dist/`) into
-   `ProjectPBZ/PBZModLoader/mods/`, replacing any old copy.
+1. Get the build: download `prologue-sanguine-replaces-wooden-ci-<commit>.zip` from the pull
+   request's CI run (Artifacts), or run `npm ci`, `npm run build` and `scripts/package-release.sh`.
+2. Quit the game. Delete `ProjectPBZ/PBZModLoader/mods/prologue-sanguine-replaces-wooden/`, then add
+   the zip with UEMM or extract it into the game folder (the one that contains `ProjectPBZ/`).
 3. Start the game and run the cases below in order.
 4. Open `ProjectPBZ/PBZModLoader/loader.log` (the PBZModLoader root folder; when it grows past 8 MiB
    the loader continues in `loader.1.log`, `loader.2.log`, ...). Check the first lines' timestamps
@@ -310,3 +310,22 @@ each time; note the round's total damage.
 
 **Menu stage 3 passes** when M3-0 to M3-9 (round 1) and M3-10 to M3-14 (round 2) pass. Send the full `loader.log` of the session and the
 damage numbers you noted (reference, x0.75 before and after the reload, default Sanguine).
+
+## Release v1.1.0
+
+Checks the release zip itself, installed the way a player would, on top of the menu stage 3 build.
+Keep the Mods Menu values you have (they should survive the update). Measure with Damage Lab's dummy
+as in menu stage 3 (F4 clear, F7 summon again after each reload, Combat mode off, same accessories,
+same attack string). Reload without saving: System menu, quit to the title screen, load the save.
+
+| ID | Case | Steps | Expected result |
+| --- | --- | --- | --- |
+| R2-0 | Upgrade from the zip | Quit the game fully. Delete `ProjectPBZ/PBZModLoader/mods/prologue-sanguine-replaces-wooden/`. Extract `prologue-sanguine-replaces-wooden-v1.1.0.zip` into the game folder (the one that contains `ProjectPBZ/`), or add it with UEMM. | `ProjectPBZ/PBZModLoader/mods/` has the `prologue-sanguine-replaces-wooden/` folder (`main.js` and its modules, no `README.md` or `SHA256SUMS` inside it), plus `README.md` and `SHA256SUMS` next to it after a manual extract (UEMM installs only the mod folder and may skip those two). `ProjectPBZ/PBZModLoader/mods.ini` is unchanged. |
+| R2-1 | Start | Start the game and wait 10 seconds on the main menu. | `ProjectPBZ/PBZModLoader/loader.log` shows `started (v1.1.0, ...)` (no `-menu` suffix), then `settings: registered with Mods Menu 1.4.0 (API 5): Enabled=... Look=... DamageScale=...` with the values you had before the update. No `[ERROR]`, no Mods Menu `issue` or `warning` line. The mod's page in Mods Menu shows version `1.1.0`. |
+| R2-2 | Plays as v1.0 at x1 | Set the three settings to On / On / `x1` if they aren't (reload if you changed a toggle). Load the save, hold the Wooden Sanguine, F7, run the attack string. Then switch to the default Sanguine. | `swap applied` and `appearance applied`. Prologue moves, blade and trail. The string does **400** on the dummy. The default Sanguine looks and fights as usual. |
+| R2-3 | Settings | F9: set **Damage scale** to `x0.75`, close, run the string without reloading. Then set **Prologue look** Off, close, reload. Then **Enabled** Off, close, reload. Then **Restore defaults**, close, reload. | `x0.75`: `damage scale x0.75 applied ... PhysicalDamage=0.6` and **300** at once. Look Off: after the reload, Prologue moves with the wooden blade and trail. Enabled Off: after the reload, the wooden moves and look, and `damage scale x1.00: restored the original multipliers`. Restore defaults: Prologue moves and look, 400. |
+| R2-4 | Without Mods Menu | Quit. Move `PBZ/platform/steam/hid.dll` to the Desktop. Start the game, wait 40 seconds, load the save, F7, run the string. Quit and put `hid.dll` back. | `settings: Mods Menu not found after 30 s; using defaults (Enabled=true Look=true DamageScale=1.00)`. Prologue moves and look, **400**. |
+| R2-5 | Hot reload | In the world, press **Alt+F5** and wait 5 seconds. | `stopped after N tick(s)`, `started (v1.1.0, ...)`, `registered with Mods Menu ...`, then `reload complete`. No `reload blocked`, no `[ERROR]`. |
+
+**The v1.1.0 release check passes** when R2-0 to R2-5 pass. Send the full `loader.log` of the session
+and the damage numbers.

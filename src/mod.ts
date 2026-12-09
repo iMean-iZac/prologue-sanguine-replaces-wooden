@@ -11,7 +11,7 @@ import { activeParts, activeScale, ModSettings } from './settings';
 import { DEFAULT_LOOK, DEFAULT_SWAP, Swapper, SwapRule } from './swap';
 
 export const MOD_ID = 'prologue-sanguine-replaces-wooden';
-export const MOD_VERSION = '1.1.0-menu.3.1';
+export const MOD_VERSION = '1.1.0';
 export const TICK_MS = 1000;
 
 export interface ModDeps {

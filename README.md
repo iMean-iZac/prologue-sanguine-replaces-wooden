@@ -4,6 +4,9 @@ A [PBZModLoader](https://openmods.nexus/mods/kintaromodding/phantombladezero_pbz
 The **Wooden Sanguine** fights and looks like the **Sanguine (HeiMoShang)** you wield in the Prologue's
 final fight, while staying a starter weapon.
 
+Download it from [Nexus Mods](https://www.nexusmods.com/phantombladezero/mods/1900), [openmods](https://openmods.nexus/mods/imean-izac/prologue-sanguine-replaces-wooden) or this repository's
+[Releases](../../releases) page: all three serve the same zip.
+
 ![Cover: the Wooden Sanguine and the Prologue Sanguine](docs/cover.webp)
 
 What it changes, in memory only (nothing is written to game files or saves):
@@ -39,7 +42,7 @@ The mod is built with the [PBZModLoader SDK](https://github.com/zoneoflkf/PBZMod
 ## Install (players)
 
 1. Download `prologue-sanguine-replaces-wooden-v1.1.0.zip` from the [Releases](../../releases) page
-   (or the mod's Nexus Mods page).
+   (or the mod's [Nexus Mods](https://www.nexusmods.com/phantombladezero/mods/1900) page).
 2. Quit the game.
 3. Install it:
    - **With [UEMM](https://www.nexusmods.com/phantombladezero/mods/2)** (tested with 2.6.0): add the

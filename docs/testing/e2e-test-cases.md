@@ -50,10 +50,10 @@ The Wooden Sanguine can still be wielded after the Prologue, so any save holding
 
 ## Each test round
 
-1. Get the build: download the CI artifact from the pull request's checks, or run `npm ci` then
-   `npm run build`.
-2. Quit the game. Copy the `prologue-sanguine-replaces-wooden` folder (not `dist/`) into
-   `ProjectPBZ/PBZModLoader/mods/`, replacing any old copy.
+1. Get the build: download `prologue-sanguine-replaces-wooden-ci-<commit>.zip` from the pull
+   request's CI run (Artifacts), or run `npm ci`, `npm run build` and `scripts/package-release.sh`.
+2. Quit the game. Delete `ProjectPBZ/PBZModLoader/mods/prologue-sanguine-replaces-wooden/`, then add
+   the zip with UEMM or extract it into the game folder (the one that contains `ProjectPBZ/`).
 3. Start the game and run the cases below in order.
 4. Open `ProjectPBZ/PBZModLoader/loader.log` (the PBZModLoader root folder; when it grows past 8 MiB
    the loader continues in `loader.1.log`, `loader.2.log`, ...). Check the first lines' timestamps

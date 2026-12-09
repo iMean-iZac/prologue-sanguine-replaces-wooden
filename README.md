@@ -151,8 +151,9 @@ the SDK README in `vendor/game-api/README.md` once downloaded.
 - `master` always builds. Do work on a branch (`feature/...`, `fix/...`), open a pull request into `master`,
   and merge when CI is green and you've tested in game.
 - **CI** (`.github/workflows/ci.yml`) runs on every push and pull request: install, type check, unit tests, build,
-  and a check that `main.js` was produced. The built mod is attached to each run as a downloadable
-  artifact for 14 days.
+  and a check that `main.js` was produced. Each run keeps the mod zip for 14 days
+  (`prologue-sanguine-replaces-wooden-ci-<commit>.zip`, under Artifacts on the run page). It has the same
+  layout as a release zip, so UEMM can install it.
 - **Releases** (`.github/workflows/release.yml`): bump `version` in `package.json`, merge it, then tag
   that commit and push the tag. Write the release notes in `docs/release-notes/vX.Y.Z.md` first
   (## Added / ## Changed / ## Fixed); without that file the release lists the merged pull requests. Replace `X.Y.Z` with the new version (for this release, `1.1.0`):

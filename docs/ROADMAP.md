@@ -1,7 +1,8 @@
 # Roadmap
 
 v1.0.0 does what the mod is for: the Wooden Sanguine fights and looks like the Prologue Sanguine,
-tuned as a starter weapon. Everything below is optional and planned for later versions. Each item is
+tuned as a starter weapon. v1.1.0 adds the Mods Menu settings and the damage scale. Everything still
+open below is optional and planned for later versions. Each item is
 a stage: plan and pass criteria first, unit tests and logging, in-game test cases in
 `docs/testing/e2e-test-cases.md`, and one squash commit.
 
@@ -18,16 +19,31 @@ Give the Wooden Sanguine its own Weapon Art so it doesn't share Infernal Red's. 
 plus its Weapon Combos binding. Steps: I pick a one-hand weapon whose Art fits, a read-only probe
 confirms which abilities make up an Art, then the swap replaces only those entries.
 
-## Mod Menu live settings
+## Done in v1.1.0
 
-Edit values in game instead of in code, starting with the damage multiplier (now the Wooden
-Sanguine's own 0.8). It could also turn the look and the moveset on or off separately, and revert
-without a save reload if the game allows it.
+- **Mod Menu live settings:** a Mods Menu entry with **Enabled**, **Prologue look** and
+  **Damage scale**, saved by Mods Menu. The toggles apply at the next loading screen (see Known
+  limits); the damage scale applies on the next hit.
+- **Damage scale:** x0.5 to x1.5 on top of the Wooden Sanguine's own 0.8, always computed from the
+  saved originals (x0.75 gives 0.6).
 
-## Damage scale
+## Auto-scaling
 
-If 0.8 still feels strong (the Prologue moves hit more often and faster), add one scale on top of
-the wooden values, for example 0.75. This would probably come with the Mod Menu.
+Scale the Wooden Sanguine's damage by itself, so players don't have to balance it by hand. The
+Wooden Sanguine can't be tempered, so the auto scale stands in for tempering.
+
+- **Reference weapon:** the scale makes the Wooden Sanguine match a reference weapon's power. The
+  reference can be chosen in Mods Menu, with a **Default** option (the default Sanguine).
+- **Ceiling tied to progress:** so an overtuned late-game weapon can't break the game, the scale is
+  capped. The cap rises one step for each Sanguine weapon tempered, and is removed once the default
+  Sanguine is tempered to Infernal Rouge. A read-only Mods Menu row shows the current cap and why.
+  The cap can be turned off.
+- **First, a read-only probe:** what the weapon power includes (tempering level, quality), where the
+  tempered state and the per-level values are stored, which weapons count as Sanguine weapons, and
+  whether Mods Menu choices can be filled once the game data is ready.
+
+Potential future reference, for where the tempering data lives (learning only, no code copied):
+[Infernal Rouge Unbound](https://www.nexusmods.com/phantombladezero/mods/1009).
 
 ## Name and inventory picture
 
@@ -43,3 +59,10 @@ would be fixed English text in every language.
   (Stage 2 round 3).
 - `GA_Hun_HeiMoShang_Reborn` is still part of the moveset (an active move, not the passive).
 - Sounds are the Wooden Sanguine's (not checked yet, see Sounds above).
+
+## Testing tip
+
+Measure damage with [Damage Lab](https://www.nexusmods.com/phantombladezero/mods/548)'s training
+dummy: F4 clears the numbers, F7 summons the dummy (again after each save reload). Turn its Combat
+mode (Insert) off, keep the same accessories and the same attack string, and write down the round's
+total. At x1 the reference string did 400, at x0.75 it did 300.

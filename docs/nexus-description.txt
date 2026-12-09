@@ -1,0 +1,58 @@
+[size=5][b]Prologue Sanguine Replaces Wooden Sanguine[/b][/size]
+
+The [b]Wooden Sanguine[/b] fights and looks like the [b]Sanguine[/b] you wield in the Prologue's final fight, while staying a starter weapon.
+
+[size=4][b]What it changes[/b][/size]
+Everything happens in memory while the game runs: nothing is written to game files or saves.
+[list]
+[*][b]Moves:[/b] the Prologue Sanguine's moveset: attacks, combos, switch attacks and draw.
+[*][b]Look:[/b] the Prologue Sanguine's blade, scabbard and swing trail.
+[*][b]Balance:[/b] it keeps its own damage multipliers (0.8, against 1.0 for the default Sanguine and 1.62 for the Prologue one) and doesn't get the Infernal Red passive.
+[*][b]Unchanged:[/b] its name and inventory picture, its sounds, and every other weapon, including the default Sanguine.
+[/list]
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*][url=https://www.nexusmods.com/phantombladezero/mods/113]PBZModLoader[/url] 1.0.5 or newer
+[*]Optional: [url=https://www.nexusmods.com/phantombladezero/mods/149]Mods Menu[/url] 1.4.0 or newer, for the in-game settings. Without it the mod uses the defaults.
+[/list]
+
+[size=4][b]Install[/b][/size]
+[list=1]
+[*]Quit the game.
+[*]Add the zip with [url=https://www.nexusmods.com/phantombladezero/mods/2]UEMM[/url] (tested with 2.6.0), or extract it into the game folder, the one that contains [b]ProjectPBZ[/b].
+[*]The mod ends up in [b]ProjectPBZ/PBZModLoader/mods/prologue-sanguine-replaces-wooden/[/b].
+[*]Start the game.
+[/list]
+To update, replace the whole folder (your settings are kept). To uninstall, delete it.
+
+[size=4][b]Settings (Mods Menu)[/b][/size]
+Open [b]Settings > Mods Menu[/b], or press F9 in the world.
+[list]
+[*][b]Enabled[/b] (On): Off gives the Wooden Sanguine back its own moves and look. Applies at the next loading screen.
+[*][b]Prologue look[/b] (On): Off keeps the Prologue moves with the wooden blade and trail. Applies at the next loading screen.
+[*][b]Damage scale[/b] (x1): x0.5 to x1.5 on the Wooden Sanguine's own multipliers. x0.75 gives 0.6, x1.25 gives 1 (the default Sanguine). Applies on your next hit.
+[/list]
+A toggle changed during play shows after you reload your save (without saving).
+
+[size=4][b]Tested with[/b][/size]
+[list]
+[*]Phantom Blade Zero, Steam build 26936481
+[*]PBZModLoader 1.0.5
+[*]Mods Menu 1.4.0 (API 5)
+[*]UEMM 2.6.0
+[*]UE4SS v4.0.0 (30afe5ff), installed with UEMM
+[*][url=https://www.nexusmods.com/phantombladezero/mods/548]Damage Lab[/url] 1.0.1, to measure the damage scale (not needed to play)
+[/list]
+
+[size=4][b]How this mod was made[/b][/size]
+Developed with Claude Opus 5.5 (Anthropic), with every in-game change checked by hand. The source, the in-game test cases, every test round's results and the unit tests are on GitHub: [url=https://github.com/iMeanBkli/prologue-sanguine-replaces-wooden]iMeanBkli/prologue-sanguine-replaces-wooden[/url]
+
+[size=4][b]Thanks[/b][/size]
+[list]
+[*][b]S-GAME[/b], for making such a wonderful game.
+[*][b]zoneoflkf[/b], for PBZModLoader and its SDK.
+[*]The authors of Mods Menu, UEMM and Damage Lab.
+[/list]
+
+[size=2]The cover is fan art made for this mod. Phantom Blade Zero, its characters, weapons and other assets belong to S-GAME. This mod is not affiliated with or endorsed by S-GAME. Code under the MIT licence.[/size]

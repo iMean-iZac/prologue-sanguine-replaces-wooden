@@ -46,7 +46,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Notes come from docs/release-notes/<tag>.md when it exists, otherwise from the merged PRs.
+          NOTES="docs/release-notes/$GITHUB_REF_NAME.md"
+          if [ -f "$NOTES" ]; then NOTES_ARGS=(--notes-file "$NOTES"); else NOTES_ARGS=(--generate-notes); fi
           gh release create "$GITHUB_REF_NAME" "$ZIP" SHA256SUMS \
             --title "$MOD_ID $GITHUB_REF_NAME" \
-            --generate-notes \
+            "${NOTES_ARGS[@]}" \
             --verify-tag

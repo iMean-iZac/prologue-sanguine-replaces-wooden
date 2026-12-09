@@ -16,7 +16,7 @@ A [PBZModLoader](https://openmods.nexus/mods/kintaromodding/phantombladezero_pbz
 
 1. Install [PBZModLoader](https://openmods.nexus/mods/kintaromodding/phantombladezero_pbzmodloader) v2.2.0 or newer. Optional: [Mods Menu](https://www.nexusmods.com/phantombladezero/mods/149) 1.4.0 or newer, for the settings.
 2. Quit the game.
-3. Download `prologue-sanguine-replaces-wooden-v<version>.zip` from the [latest release](https://github.com/iMeanBkli/prologue-sanguine-replaces-wooden/releases/latest).
+3. Download `prologue-sanguine-replaces-wooden-v<version>.zip` from the [latest release](https://github.com/iMean-iZac/prologue-sanguine-replaces-wooden/releases/latest).
 4. Add the zip to [UEMM](https://www.nexusmods.com/phantombladezero/mods/2), or extract it into the game folder (the one that contains `ProjectPBZ`). The mod ends up in `ProjectPBZ/PBZModLoader/mods/prologue-sanguine-replaces-wooden/`.
 5. Start the game.
 

@@ -157,7 +157,7 @@ the SDK README in `vendor/game-api/README.md` once downloaded.
   layout as a release zip, so UEMM can install it.
 - **Releases** (`.github/workflows/release.yml`): bump `version` in `package.json`, merge it, then tag
   that commit and push the tag. Write the release notes in `docs/release-notes/vX.Y.Z.md` first
-  (## Added / ## Changed / ## Fixed); without that file the release lists the merged pull requests. Replace `X.Y.Z` with the new version (for this release, `1.1.0`):
+  (## Added / ## Changed / ## Fixed, leaving out a heading with nothing under it); without that file the release lists the merged pull requests. Replace `X.Y.Z` with the new version (for this release, `1.1.0`):
 
   ```powershell
   npm version X.Y.Z --no-git-tag-version   # updates package.json and package-lock.json

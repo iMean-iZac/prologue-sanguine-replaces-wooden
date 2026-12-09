@@ -46,7 +46,7 @@ A toggle changed during play shows after you reload your save (without saving).
 [/list]
 
 [size=4][b]How this mod was made[/b][/size]
-Developed with Claude Opus 5.5 (Anthropic), with every in-game change checked by hand. The source, the in-game test cases, every test round's results and the unit tests are on GitHub: [url=https://github.com/iMeanBkli/prologue-sanguine-replaces-wooden]iMeanBkli/prologue-sanguine-replaces-wooden[/url]
+Developed with Claude Opus 5.5 (Anthropic), with every in-game change checked by hand. The source, the in-game test cases, every test round's results and the unit tests are on GitHub: [url=https://github.com/iMean-iZac/prologue-sanguine-replaces-wooden]iMean-iZac/prologue-sanguine-replaces-wooden[/url]
 
 [size=4][b]Thanks[/b][/size]
 [list]

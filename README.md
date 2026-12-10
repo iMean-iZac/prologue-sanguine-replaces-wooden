@@ -157,7 +157,11 @@ the SDK README in `vendor/game-api/README.md` once downloaded.
 - **CI** (`.github/workflows/ci.yml`) runs on every push and pull request: install, type check, unit tests, build,
   and a check that `main.js` was produced. Each run keeps the mod zip for 14 days
   (`prologue-sanguine-replaces-wooden-ci-<commit>.zip`, under Artifacts on the run page). It has the same
-  layout as a release zip, so UEMM can install it.
+  layout as a release zip, so UEMM can install it. Each run also keeps a **dev zip**
+  (`prologue-sanguine-replaces-wooden-dev-<commit>.zip`) for test rounds: the same files plus
+  `ProjectPBZ/PBZModLoader/watch-log.ps1`, the live colour viewer for `loader.log`. It comes from a pinned,
+  hash-checked release of [pbz-test-round-page-skill](https://github.com/iMean-iZac/pbz-test-round-page-skill)
+  (`scripts/fetch-dev-tools.cjs`, built by `scripts/package-dev.sh`). Release zips never contain it.
 - **Releases** (`.github/workflows/release.yml`): bump `version` in `package.json`, merge it, then tag
   that commit and push the tag. Write the release notes in `docs/release-notes/vX.Y.Z.md` first
   (## Added / ## Changed / ## Fixed, leaving out a heading with nothing under it); without that file the release lists the merged pull requests. Replace `X.Y.Z` with the new version (for this release, `1.1.0`):
@@ -202,6 +206,8 @@ vendor/game-api/              Generated UE / PuerTS types (SDK, types only; down
 scripts/fetch-game-api.cjs    Downloads vendor/game-api/ from the PBZModLoader SDK (pinned commit)
 scripts/clean.cjs             Cleans dist/ before each build
 scripts/package-release.sh    Builds the release zip (UEMM layout) and SHA256SUMS
+scripts/fetch-dev-tools.cjs   Downloads the dev tools zip (watch-log.ps1) from a pinned skill release, SHA-256 checked
+scripts/package-dev.sh        Builds the dev zip for test rounds: release zip + dev tools
 docs/TEMPLATE-NOTES.zh-CN.md  Original SDK template notes (Chinese): loader rules, UI text tips
 .github/                      CI, release workflow, PR template
 dist/prologue-sanguine-replaces-wooden/    Build output (not committed)

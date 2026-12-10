@@ -47,6 +47,13 @@ for file in README.md SHA256SUMS; do
     fi
 done
 
+# A release holds only the mod (and its README and SHA256SUMS) under mods/: dev tools such as
+# watch-log.ps1 go only into the dev zip (scripts/package-dev.sh).
+OUTSIDE="$(grep -vxE 'ProjectPBZ/|ProjectPBZ/PBZModLoader/|ProjectPBZ/PBZModLoader/mods/.*' <<<"$LISTING" || true)"
+if [ -n "$OUTSIDE" ]; then
+    echo "error: files outside ProjectPBZ/PBZModLoader/mods/ in $ZIP:" >&2; echo "$OUTSIDE" >&2; exit 1
+fi
+
 # Hash of the zip itself, published as a separate release asset.
 (cd "$OUT_ABS" && sha256sum -- "$ZIP" > SHA256SUMS && sha256sum --quiet -c SHA256SUMS)
 

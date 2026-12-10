@@ -221,6 +221,18 @@ describe('UeGameAdapter as SwapEditor', () => {
         expect(() => adapter.fingerprint(HEIMO, 'look')).toThrow('Display Data: property not found');
     });
 
+    it('fingerprints and describes the passives by Equip Passive Abilities', () => {
+        adapter.loadWeaponConfig('Weapon_Hun_WoodenSword');
+        adapter.loadWeaponConfig('Weapon_Hun_HeiMoShang_Prologue');
+        expect(adapter.fingerprint(WOODEN, 'passive')).not.toBe(adapter.fingerprint(HEIMO, 'passive'));
+        expect(adapter.summary(HEIMO, 'passive')).toBe('equip passives=[GA_Hun_HeiMoShang_0]');
+        const copied = adapter.copyFields(HEIMO, WOODEN, 'passive');
+        expect(copied).toEqual({ copied: ['Equip Passive Abilities'], failed: [] });
+        expect(adapter.fingerprint(WOODEN, 'passive')).toBe(adapter.fingerprint(HEIMO, 'passive'));
+        delete heimo['Equip Passive Abilities'];
+        expect(adapter.summary(HEIMO, 'passive')).toBe('equip passives=[]');
+    });
+
     it('throws a clear error for configs it has not found', () => {
         expect(() => adapter.fingerprint('/Nope.Nope', 'moveset')).toThrow('config not loaded: /Nope.Nope');
     });

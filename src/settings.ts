@@ -13,11 +13,13 @@ export interface ModSettings {
     look: boolean;
     /** Multiplies the Wooden Sanguine's own damage multipliers. Only counts while enabled. */
     damageScale: number;
+    /** Test (v1.2.0 stage 1): also give the Wooden Sanguine the Prologue's passives. Only counts while enabled. */
+    rebornPassive: boolean;
 }
 
 export type SettingKey = keyof ModSettings;
 
-export const DEFAULT_SETTINGS: Readonly<ModSettings> = Object.freeze({ enabled: true, look: true, damageScale: 1 });
+export const DEFAULT_SETTINGS: Readonly<ModSettings> = Object.freeze({ enabled: true, look: true, damageScale: 1, rebornPassive: false });
 
 /** Range of the Damage scale slider. */
 export const DAMAGE_SCALE_RANGE = Object.freeze({ min: 0.5, max: 1.5, step: 0.05 });
@@ -27,6 +29,7 @@ export const MENU_KEYS: Readonly<Record<SettingKey, string>> = Object.freeze({
     enabled: 'Enabled',
     look: 'Look',
     damageScale: 'DamageScale',
+    rebornPassive: 'RebornPassiveTest',
 });
 
 /** Mods Menu registration id: letters, digits and _ only, so the folder name can't be used. */
@@ -37,7 +40,7 @@ export const MENU_REQUIRES = ['register', 'subscribe', 'enabledWhen', 'apply', '
 
 /** Which swap parts the settings turn on. */
 export function activeParts(settings: ModSettings): Record<SwapPart, boolean> {
-    return { moveset: settings.enabled, look: settings.enabled && settings.look };
+    return { moveset: settings.enabled, look: settings.enabled && settings.look, passive: settings.enabled && settings.rebornPassive };
 }
 
 /** The damage scale that applies: the setting while enabled, else 1 (the weapon's own damage). */
@@ -103,6 +106,8 @@ export function readSettings(values: unknown, current: ModSettings): ReadResult 
         const name = MENU_KEYS[key];
         const raw = record[name];
         if (raw === undefined) {
+            // The test toggle is new in a test build: a menu without it saved yet is normal.
+            if (key === 'rebornPassive') continue;
             rejected.push(`${name} is missing; keeping ${formatValue(current[key])}`);
             continue;
         }
@@ -171,6 +176,16 @@ export function menuDescriptor(version: string): Record<string, unknown> {
                 help:
                     "Multiplies the Wooden Sanguine's own damage multipliers (0.8). x1 is the v1.0 damage, x0.75 gives 0.6, x1.25 gives 1. " +
                     'Takes effect on your next hit, no reload needed.',
+                enabledWhen: { key: MENU_KEYS.enabled, equals: true },
+                disabledReason: 'Turn Enabled on to change this.',
+            },
+            {
+                key: MENU_KEYS.rebornPassive,
+                type: 'toggle',
+                label: 'Reborn passive (test)',
+                default: DEFAULT_SETTINGS.rebornPassive,
+                apply: 'load',
+                help: `Test build only. On: the Wooden Sanguine also gets the Prologue Sanguine's passive (GA_HeiMoShang_RebornPassive). ${RELOAD}`,
                 enabledWhen: { key: MENU_KEYS.enabled, equals: true },
                 disabledReason: 'Turn Enabled on to change this.',
             },

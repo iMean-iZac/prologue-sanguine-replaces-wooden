@@ -195,3 +195,73 @@ export interface DamageEditor {
      */
     writeMultipliers(path: string, values: MultiplierValues): string[];
 }
+
+// ---- Weapon Art probe (v1.2.0 Stage 1, read-only) ----
+
+/** One ability trigger inside an input binding (SGameInputSystem ActionAbilityTriggerData). */
+export interface ArtTrigger {
+    description: string;
+    /** Ability tag the input tries to activate. */
+    triggerTag: string;
+    /** Ability class the binding names for debugging, if any. */
+    debugAbility: string | null;
+    /** Tags the player must have for this trigger to be used. */
+    required: string[];
+    /** Tags that make the input skip this trigger. */
+    ignored: string[];
+}
+
+/** The three trigger lists of one binding state. */
+export interface ArtBindingData {
+    actions: ArtTrigger[];
+    combos: ArtTrigger[];
+    interruptLower: ArtTrigger[];
+}
+
+/** One entry of an InputActionBinding: the normal triggers, and other triggers while a tag is on. */
+export interface ArtBindingItem {
+    priority: number;
+    description: string;
+    normal: ArtBindingData;
+    conditions: [string, ArtBindingData][];
+}
+
+/** One Weapon Combos entry: an input action and the binding asset it uses. */
+export interface ArtInput {
+    input: string;
+    binding: string;
+    items: ArtBindingItem[];
+    /** Set when the binding could not be read. */
+    error?: string;
+}
+
+/** Tags and costs of one ability class, read from its class default object. */
+export interface ArtAbility {
+    name: string;
+    /** Config list it came from, e.g. "Equip Abilities". */
+    list: string;
+    abilityTags: string[];
+    required: string[];
+    blocked: string[];
+    /** Tags the ability gives the player while it runs. */
+    owned: string[];
+    cost: string | null;
+    cooldown: string | null;
+    /** Set when the class default object could not be read. */
+    error?: string;
+}
+
+export interface ArtSnapshot {
+    path: string;
+    equipTags: string[];
+    inputs: ArtInput[];
+    abilities: ArtAbility[];
+    /** One message per part that could not be read. */
+    errors: string[];
+}
+
+/** Reads the input bindings and ability tags of a weapon config. Never edits anything. */
+export interface ArtReader {
+    /** Reads a config found by SwapEditor.loadWeaponConfig(). */
+    readArt(path: string): ArtSnapshot;
+}

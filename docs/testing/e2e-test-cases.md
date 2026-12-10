@@ -329,3 +329,34 @@ same attack string). Reload without saving: System menu, quit to the title scree
 
 **The v1.1.0 release check passes** when R2-0 to R2-5 pass. Send the full `loader.log` of the session
 and the damage numbers.
+
+## v1.2.0 stage 1: Weapon Art probe
+
+v1.2.0 lets the Wooden Sanguine use a different Weapon Art. The first target is Infernal Rouge's
+recast attack on its own (one press, attack, no buff). This stage only reads: it logs how the Wooden
+Sanguine, the Prologue Sanguine, `Weapon_Hun_HeiMoShang` and the default Sanguine bind their inputs to
+abilities (`Weapon Combos`), and what tags their non-combo abilities need. Moves, look and damage stay
+exactly as in v1.1.0.
+
+The probe runs once, a few seconds after the start, and logs for each of the four configs:
+
+- `art[<config>] (original|swapped) N input(s), N abilities, equip tags=[...]`
+- one `art[<config>] input <InputAction> #<n> (<binding>, p=<priority>): actions=[Tag->Ability ...]`
+  line per binding entry, with `; when <Tag>: ...` for the triggers used while a tag is on;
+- one `art[<config>] ability <GA_...> [<list>]: tags=[...] requires=[...] grants=[...] cost=... cooldown=...`
+  line per ability that is not a combo string (no `GA_..._A`, `_AAB`, `_B_Dash`...);
+
+then one `art diff <InputAction>: ...` line per input whose moves differ between the weapons (weapon
+family removed, so `*_C` means `GA_Hun_<weapon>_C`), and a final
+`art probe done: 4 of 4 config(s) read, N input(s) differ: ...`.
+
+| ID | Case | Steps | Expected result |
+| --- | --- | --- | --- |
+| A1-0 | Start | Quit the game fully. Install this build into `ProjectPBZ/PBZModLoader/mods/prologue-sanguine-replaces-wooden/` (replace the folder). Start the game and wait 10 seconds on the main menu. | `ProjectPBZ/PBZModLoader/loader.log` shows `started (v1.1.0+art-probe.1, ...)`, four `art[...]` header lines with `art[Weapon_Hun_WoodenSword] (original)`, then `art probe done: 4 of 4 config(s) read`. No `[ERROR]`, no `art probe failed`. |
+| A1-1 | Art input found | Search `loader.log` for `art diff`. | At least one `art diff` line where the Wooden Sanguine and the default Sanguine show one move (likely `*_C`) and the two HeiMoShang configs show another (likely `*_C1`, maybe with a `when <Tag>:` part for the recast). |
+| A1-2 | Art abilities readable | Search for `ability GA_Hun_HeiMoShang_C1` and `ability GA_Hun_HeiMoShang_Reborn`. | Both lines exist as `[INFO]` with a `tags=[...]` list (not a `[WARN] ... no class default object`). |
+| A1-3 | v1.1.0 behaviour unchanged | Load the Wooden Sanguine save (don't save). Use the Weapon Art once, then again while its buff is on. | `swap applied` and `appearance applied` as before. The Art behaves as in v1.1.0: first press starts the buff, the second press during the buff launches the recast attack. Note which happens on each press. |
+| A1-4 | Hot reload | In the world, press **Alt+F5** and wait 5 seconds. | `stopped after N tick(s)`, a new `started (...)`, the `art[...]` lines and `art probe done` again, then `reload complete`. No `reload blocked`, no `[ERROR]`. |
+
+**Stage 1 passes** when A1-0 to A1-4 pass. Send every line containing `art[` or `art ` from
+`loader.log` with the result: they decide how stage 2 rebinds the Art.

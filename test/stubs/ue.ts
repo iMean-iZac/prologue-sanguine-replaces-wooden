@@ -56,6 +56,11 @@ export const SGameAIFunctionLibrary = {
         if (fake.duplicate === 'wrong') copy['Equip Abilities'] = new FakeTArray([]);
         return copy;
     },
+    /** Fake classes carry their default object in a `cdo` field; 'throw' throws. */
+    GetClassDefaultObject: (cls: any) => {
+        if (cls?.cdo === 'throw') throw new Error('cdo boom');
+        return cls?.cdo ?? null;
+    },
 };
 
 export const PBZ_WeaponConfigBase = {

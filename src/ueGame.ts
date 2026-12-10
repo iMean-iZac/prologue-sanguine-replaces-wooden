@@ -1,6 +1,6 @@
 // GameAdapter backed by the real game (Unreal Engine through PuerTS).
 //
-// This is the only file that calls game APIs. Every call here comes from the SDK's generated
+// This file and ueArt.ts are the only ones that call game APIs. Every call here comes from the SDK's generated
 // types, which are not proof a call works at runtime, so each read is guarded and failures are
 // reported as data (status values, errors[]) instead of exceptions where possible.
 
@@ -22,6 +22,8 @@ import {
 import type * as UE from 'ue';
 import { argv, $ref, $unref } from 'puerts';
 import {
+    ArtReader,
+    ArtSnapshot,
     AssetRef,
     BackpackState,
     CONFIG_LISTS,
@@ -41,6 +43,7 @@ import {
     SwapPart,
 } from './game';
 import { describeError } from './logger';
+import { readArtConfig } from './ueArt';
 import { summarizeFamilies } from './names';
 
 type MainWeaponConfig = UE.ReflectedTypes['/PBZCombatAsset/Prototypes/Config/PBZ_MainWeaponConfig.PBZ_MainWeaponConfig_C'];
@@ -284,7 +287,7 @@ interface SlotWeapon {
     current: boolean;
 }
 
-export class UeGameAdapter implements GameAdapter, SwapEditor, DamageReader, DamageEditor {
+export class UeGameAdapter implements GameAdapter, SwapEditor, DamageReader, DamageEditor, ArtReader {
     /** Every weapon in a slot from the last readPlayer(). */
     private slotWeapons: SlotWeapon[] = [];
     /** Weapons component from the last readPlayer(). */
@@ -469,6 +472,12 @@ export class UeGameAdapter implements GameAdapter, SwapEditor, DamageReader, Dam
 
     isInSlot(path: string): boolean {
         return this.slotWeapons.some((w) => objectPath(w.config) === path);
+    }
+
+    // ---- ArtReader ----
+
+    readArt(path: string): ArtSnapshot {
+        return readArtConfig(this.requireObject(path), path);
     }
 
     // ---- DamageReader ----

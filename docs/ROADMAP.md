@@ -12,12 +12,19 @@ Not checked for v1.0. If the Wooden Sanguine's own sounds don't fit the Prologue
 Prologue Sanguine's `Sounds` field with the look, the same way as the trail. It would be a small
 patch release (1.0.1).
 
-## Weapon Art
+## Weapon Art (in progress, v1.2.0)
 
-Give the Wooden Sanguine its own Weapon Art so it doesn't share Infernal Red's. The Art is most likely
-`GA_Hun_HeiMoShang_C1` in Equip Abilities, possibly with `GA_Hun_HeiMoShang_SWT` (switch technique),
-plus its Weapon Combos binding. Steps: I pick a one-hand weapon whose Art fits, a read-only probe
-confirms which abilities make up an Art, then the swap replaces only those entries.
+Let the Wooden Sanguine use a Weapon Art chosen in Mods Menu instead of sharing the HeiMoShang Art
+(the one Infernal Rouge has). The first target is Infernal Rouge's recast attack on its own: its Art
+has two states (a buff, then a recast attack during the buff that ends it), and I want only the
+attack. The Art seems to be one ability (`GA_Hun_HeiMoShang_C1`, `GA_Hun_Tang_C`,
+`GA_Hun_WoodenSword_C`) plus one input entry in Weapon Combos.
+
+- **Stage 1 (read-only probe):** log the input bindings and the ability tags of the Wooden Sanguine,
+  the Prologue, HeiMoShang and the default Sanguine, to find the Art input, which ability is the buff
+  and which the recast, and whether the recast only starts while the buff is on.
+- **Stage 2 (the swap):** inside the moveset swap, point the Art input at the chosen Art; a
+  **Weapon Art** choice in Mods Menu (Prologue by default), applied at the next save reload.
 
 ## Done in v1.1.0
 

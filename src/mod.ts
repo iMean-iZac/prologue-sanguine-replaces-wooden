@@ -14,7 +14,7 @@ import { DEFAULT_LOOK, DEFAULT_SWAP, Swapper, SwapRule } from './swap';
 export const MOD_ID = 'prologue-sanguine-replaces-wooden';
 export const MOD_VERSION = '1.1.0';
 /** Test build of the work in progress, shown in the "started" line. Empty in a release. */
-export const BUILD_TAG = 'art-probe.1';
+export const BUILD_TAG = 'art-probe.2';
 export const TICK_MS = 1000;
 
 export interface ModDeps {
@@ -45,12 +45,14 @@ export function startMod(deps: ModDeps): RunningMod {
     const lookRule = deps.look ?? DEFAULT_LOOK;
     const swapper = new Swapper(deps.game, log, rule, 'moveset');
     const looks = new Swapper(deps.game, log, lookRule, 'look');
+    // Test (v1.2.0 stage 1 round 2): the Prologue's passives on the Wooden Sanguine, off by default.
+    const passives = new Swapper(deps.game, log, rule, 'passive');
     const scaler = new DamageScaler(deps.game, log, rule.target);
     // Settings from Mods Menu turn each swap on or off. Off restores the original; slots are never
     // touched, so a change reaches a weapon the player already has after a save reload.
     const applySettings = (settings: ModSettings): void => {
         const parts = activeParts(settings);
-        for (const [part, swap] of [['moveset', swapper], ['look', looks]] as const) {
+        for (const [part, swap] of [['moveset', swapper], ['look', looks], ['passive', passives]] as const) {
             if (parts[part]) swap.enable();
             else swap.disable();
         }
@@ -76,6 +78,7 @@ export function startMod(deps: ModDeps): RunningMod {
         art.tick();
         swapper.tick();
         looks.tick();
+        passives.tick();
         scaler.tick();
         log.debug(`tick ${ticks}`);
         log.flush();
@@ -89,6 +92,7 @@ export function startMod(deps: ModDeps): RunningMod {
             menu.stop();
             await swapper.stop();
             await looks.stop();
+            await passives.stop();
             scaler.stop();
             log.info(`stopped after ${ticks} tick(s)`);
             log.flush(Number.POSITIVE_INFINITY);

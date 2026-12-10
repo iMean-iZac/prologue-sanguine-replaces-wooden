@@ -3,12 +3,16 @@ import {
     ART_CONFIGS,
     ArtProbe,
     COMBO_ABILITY,
+    bindingsOf,
     formatTrigger,
     inputSignature,
     moveOf,
     resolveTrigger,
+    SCAN_PER_TICK,
+    summarize,
+    summaryLine,
 } from '../src/artProbe';
-import { ArtAbility, ArtBindingData, ArtInput, ArtSnapshot, ArtTrigger } from '../src/game';
+import { ArtAbility, ArtBindingData, ArtInput, ArtSnapshot, ArtTrigger, AssetRef } from '../src/game';
 import { Logger } from '../src/logger';
 
 const path = (name: string) => `/W/${name}.${name}`;
@@ -67,6 +71,17 @@ class FakeGame {
         [path('Weapon_Hun_Tang'), weapon('Weapon_Hun_Tang', 'Tang', false)],
     ]);
     reads: string[] = [];
+    assets: AssetRef[] = [];
+    scanSnapshots = new Map<string, ArtSnapshot | null>();
+    findWeaponConfigAssets(): AssetRef[] {
+        if (this.throwOn.has('find')) throw new Error('find boom');
+        return this.assets;
+    }
+    readArtAsset(asset: AssetRef): ArtSnapshot | null {
+        this.reads.push(asset.path);
+        if (this.throwOn.has(asset.path)) throw new Error('scan boom');
+        return this.scanSnapshots.get(asset.path) ?? null;
+    }
     isRegistryReady(): boolean {
         if (this.throwOn.has('registry')) throw new Error('registry boom');
         return this.registryReady;
@@ -98,7 +113,7 @@ function run(ticks = 1): string[] {
 beforeEach(() => {
     game = new FakeGame();
     out = [];
-    log = new Logger('m', { log: (l) => out.push(l), error: (l) => out.push(l) }, { maxLineLength: 2000 });
+    log = new Logger('m', { log: (l) => out.push(l), error: (l) => out.push(l) }, { maxLineLength: 2000, debug: true });
     probe = new ArtProbe(game, log);
 });
 
@@ -180,7 +195,7 @@ describe('ArtProbe', () => {
             '[PBZMOD] m [INFO] art diff IA_Skill: Weapon_Hun_WoodenSword=*_C; Weapon_Hun_HeiMoShang_Prologue=*_C1 | State.Buff: *_Reborn; ' +
                 'Weapon_Hun_HeiMoShang=*_C1 | State.Buff: *_Reborn; Weapon_Hun_Tang=*_C',
         ]);
-        expect(lines.at(-1)).toBe('[PBZMOD] m [INFO] art probe done: 4 of 4 config(s) read, 1 input(s) differ: IA_Skill');
+        expect(lines.at(-2)).toBe('[PBZMOD] m [INFO] art probe done: 4 of 4 config(s) read, 1 input(s) differ: IA_Skill');
     });
 
     it('marks a swapped config and reports an input missing on some weapons', () => {
@@ -199,7 +214,7 @@ describe('ArtProbe', () => {
         s.errors.push('Owning Abilities: property not found');
         const lines = run().join('\n');
         expect(lines).toContain('[WARN] art[Weapon_Hun_Tang] input IA_Bad (IAB_Bad): Error: boom');
-        expect(lines).toContain('[INFO] art[Weapon_Hun_Tang] input IA_None (<null>): no bindings');
+        expect(lines).toContain('[DEBUG] art[Weapon_Hun_Tang] input IA_None (<null>): no bindings');
         expect(lines).toContain('[WARN] art[Weapon_Hun_Tang] ability GA_Hun_Tang_Buff [Equip Abilities]: Error: no class default object');
         expect(lines).toContain('[WARN] art[Weapon_Hun_Tang] Owning Abilities: property not found');
         expect(lines).toContain('Weapon_Hun_Tang=*_C');
@@ -217,12 +232,106 @@ describe('ArtProbe', () => {
 
     it('does not compare when fewer than two configs were read', () => {
         probe = new ArtProbe(game, log, ['Weapon_Hun_Tang']);
-        expect(run().at(-1)).toBe('[PBZMOD] m [INFO] art probe done: 1 of 1 config(s) read, 0 input(s) differ');
+        expect(run().at(-2)).toBe('[PBZMOD] m [INFO] art probe done: 1 of 1 config(s) read, 0 input(s) differ');
     });
 
     it('logs a failure once and never throws', () => {
         game.throwOn.add('registry');
         expect(() => run(3)).not.toThrow();
         expect(out.filter((l) => l.includes('art probe failed: Error: registry boom'))).toHaveLength(1);
+    });
+
+    it('keeps the full dump at debug: info only gets one summary line per weapon', () => {
+        log = new Logger('m', { log: (l) => out.push(l), error: (l) => out.push(l) }, { maxLineLength: 2000 });
+        probe = new ArtProbe(game, log);
+        const lines = run();
+        expect(lines.filter((l) => l.includes('art summary'))).toHaveLength(4);
+        expect(lines.some((l) => l.includes(' input IA_') || l.includes(' ability GA_'))).toBe(false);
+        expect(lines.join('\n')).toContain(
+            'art summary Weapon_Hun_HeiMoShang (original): art=[] buff=[] recast=[GA_Hun_HeiMoShang_Reborn on IA_Skill req=[State.Buff]] passives=[]',
+        );
+    });
+
+    it('scans the other configs a few per tick and logs only those with buff, recast or passives', () => {
+        const others = ['Weapon_A', 'Weapon_B', 'Weapon_C', 'Weapon_D', 'Weapon_E', 'Weapon_Hun_Tang'];
+        game.assets = others.map((name) => ({ path: path(name), name, className: 'PBZ_MainWeaponConfig_C' }));
+        const tang = game.snapshots.get(path('Weapon_Hun_Tang'))!;
+        const buffed: ArtSnapshot = {
+            ...tang,
+            path: path('Weapon_A'),
+            abilities: [
+                ...tang.abilities,
+                ability('GA_Hun_Tang_Buff', ['Ability.Tang.Buff'], { required: ['CanBuff'] }),
+                ability('GA_X_RebornPassive', [], { list: 'Equip Passive Abilities' }),
+                ability('GA_X_Art2', ['Ability.Action.Hun.CombatArt.Atk02']),
+            ],
+        };
+        game.scanSnapshots.set(path('Weapon_A'), buffed);
+        game.scanSnapshots.set(path('Weapon_B'), { ...tang, path: path('Weapon_B') });
+        game.scanSnapshots.set(path('Weapon_C'), { ...tang, path: path('Weapon_C') });
+        game.throwOn.add(path('Weapon_D'));
+        // Weapon_E has no snapshot: could not load.
+        run();
+        expect(out.join('\n')).toContain('art scan: 5 other weapon config(s), 4 per tick');
+        expect(probe.isDone()).toBe(false);
+        run();
+        expect(out.join('\n')).toContain(
+            'art scan Weapon_A: art=[GA_X_Art2 unbound] buff=[GA_Hun_Tang_Buff unbound req=[CanBuff]] recast=[] passives=[GA_X_RebornPassive]',
+        );
+        expect(out.filter((l) => l.includes('art scan Weapon_D') || l.includes('art scan Weapon_E'))).toEqual([
+            '[PBZMOD] m [WARN] art scan Weapon_D: Error: scan boom (further failures only counted)',
+        ]);
+        expect(probe.isDone()).toBe(false);
+        run();
+        expect(probe.isDone()).toBe(true);
+        expect(out.at(-1)).toBe(
+            '[PBZMOD] m [INFO] art scan done: 3 config(s) read, 1 with buff/recast/passives, 2 failed; art tags=[Ability.Action.Hun.CombatArt.Atk02]',
+        );
+        const before = game.reads.length;
+        run(2);
+        expect(game.reads.length).toBe(before);
+        expect(SCAN_PER_TICK).toBe(4);
+    });
+
+    it('stops when the config list cannot be found', () => {
+        game.throwOn.add('find');
+        run(3);
+        expect(probe.isDone()).toBe(true);
+        expect(out.filter((l) => l.includes('art probe failed: Error: find boom'))).toHaveLength(1);
+    });
+});
+
+describe('summary helpers', () => {
+    it('sorts abilities into art, buff, recast and passives, once each, skipping errors', () => {
+        const s: ArtSnapshot = {
+            path: path('W'),
+            equipTags: [],
+            inputs: [],
+            errors: [],
+            abilities: [
+                ability('GA_Art', ['Ability.Action.Hun.CombatArt.Atk01']),
+                ability('GA_Art', ['Ability.Action.Hun.CombatArt.Atk01'], { list: 'Owning Abilities' }),
+                ability('GA_Thing', ['Ability.Special.Buff']),
+                ability('GA_Hun_X_Reborn', []),
+                ability('GA_P', [], { list: 'Owning Passive Abilities' }),
+                ability('GA_Bad_Buff', [], { error: 'x' }),
+            ],
+        };
+        const sum = summarize(s);
+        expect(sum.art.map((a) => a.name)).toEqual(['GA_Art']);
+        expect(sum.buff.map((a) => a.name)).toEqual(['GA_Thing']);
+        expect(sum.recast.map((a) => a.name)).toEqual(['GA_Hun_X_Reborn']);
+        expect(sum.passives.map((a) => a.name)).toEqual(['GA_P']);
+        expect(summaryLine(s)).toBe('art=[GA_Art unbound] buff=[GA_Thing unbound] recast=[GA_Hun_X_Reborn unbound] passives=[GA_P]');
+    });
+
+    it('bindingsOf finds inputs through conditions, combos and interrupts with their required tags', () => {
+        const a = ability('GA_B', ['T']);
+        const inputs: ArtInput[] = [
+            { input: 'IA_1', binding: 'B', items: [{ priority: 0, description: '', normal: data([], [trig('T', { required: ['R1'] })]), conditions: [] }] },
+            { input: 'IA_2', binding: 'B', items: [{ priority: 0, description: '', normal: data(), conditions: [['C', data([], [], [trig('T', { required: ['R2', 'R1'] })])]] }] },
+            { input: 'IA_3', binding: 'B', items: [{ priority: 0, description: '', normal: data([trig('U')]), conditions: [] }] },
+        ];
+        expect(bindingsOf(a, inputs)).toEqual({ inputs: ['IA_1', 'IA_2'], required: ['R1', 'R2'] });
     });
 });

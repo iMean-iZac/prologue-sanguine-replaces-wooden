@@ -14,6 +14,7 @@ function setup(options: { debug?: boolean; registryReady?: boolean } = {}) {
     };
     const game: GameAdapter & SwapEditor & DamageReader & DamageEditor & ArtReader = {
         readArt: vi.fn((path: string) => ({ path, equipTags: [], inputs: [], abilities: [], errors: [] })),
+        readArtAsset: vi.fn(() => null),
         readPlayer: vi.fn(() => ({
             status: 'no-game-instance' as const,
             map: '',
@@ -154,7 +155,7 @@ describe('startMod', () => {
         });
         // Registered before the first tick, with Enabled off: nothing is swapped.
         expect(menu.register).toHaveBeenCalledTimes(1);
-        expect(lines).toContain(`${PREFIX} [INFO] settings: registered with Mods Menu 1.4.0 (API 5): Enabled=false Look=true DamageScale=1.00`);
+        expect(lines).toContain(`${PREFIX} [INFO] settings: registered with Mods Menu 1.4.0 (API 5): Enabled=false Look=true DamageScale=1.00 RebornPassiveTest=false`);
         callback?.();
         callback?.();
         expect(game.copyFields).not.toHaveBeenCalled();

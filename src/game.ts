@@ -104,14 +104,22 @@ export const LOOK_FIELDS = ['Display Data', 'Trails'] as const;
 // Never copied: Sounds, tags, effects, deflect data and Linked Anim Layers (empty on every
 // config in Stage 1). The item name and inventory picture are not in the config (Stage 4).
 
-export type ConfigField = (typeof SWAP_FIELDS)[number] | (typeof LOOK_FIELDS)[number];
+/**
+ * Config fields copied by the Reborn passive test (v1.2.0 stage 1 round 2): the Prologue's
+ * GA_HeiMoShang_RebornPassive, to see whether it brings Infernal Rouge's buff and recast. Test only,
+ * off by default.
+ */
+export const PASSIVE_FIELDS = ['Equip Passive Abilities'] as const;
 
-/** What a swap copies: the moves (Stage 2) or the look (Stage 3). Each has its own original copy. */
-export type SwapPart = 'moveset' | 'look';
+export type ConfigField = (typeof SWAP_FIELDS)[number] | (typeof LOOK_FIELDS)[number] | (typeof PASSIVE_FIELDS)[number];
+
+/** What a swap copies: the moves (Stage 2), the look (Stage 3) or the passives (test). Each has its own original copy. */
+export type SwapPart = 'moveset' | 'look' | 'passive';
 
 export const PART_FIELDS: Record<SwapPart, readonly ConfigField[]> = {
     moveset: SWAP_FIELDS,
     look: LOOK_FIELDS,
+    passive: PASSIVE_FIELDS,
 };
 
 export interface FieldCopyResult {
@@ -264,4 +272,6 @@ export interface ArtSnapshot {
 export interface ArtReader {
     /** Reads a config found by SwapEditor.loadWeaponConfig(). */
     readArt(path: string): ArtSnapshot;
+    /** Loads one config found by GameAdapter.findWeaponConfigAssets() (without keeping it loaded) and reads it. */
+    readArtAsset(asset: AssetRef): ArtSnapshot | null;
 }

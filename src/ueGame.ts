@@ -44,7 +44,7 @@ import {
 } from './game';
 import { describeError } from './logger';
 import { readArtConfig } from './ueArt';
-import { summarizeFamilies } from './names';
+import { shortName, summarizeFamilies } from './names';
 
 type MainWeaponConfig = UE.ReflectedTypes['/PBZCombatAsset/Prototypes/Config/PBZ_MainWeaponConfig.PBZ_MainWeaponConfig_C'];
 
@@ -107,6 +107,7 @@ const FIELD_KINDS: Record<ConfigField, 'array' | 'class' | 'map'> = {
     'Attack Type Mapping': 'map',
     'Display Data': 'array',
     Trails: 'map',
+    'Equip Passive Abilities': 'array',
 };
 
 /**
@@ -273,6 +274,7 @@ type OriginalCopy = { holder: UE.Object } | { values: FieldValues };
 function fingerprintOf(config: UE.Object, part: SwapPart): string {
     if (part === 'look') return JSON.stringify([describeDisplay(config), describeTrails(config)]);
     const snapshot = snapshotConfig(config);
+    if (part === 'passive') return JSON.stringify(snapshot.lists['Equip Passive Abilities'] ?? null);
     return JSON.stringify([snapshot.lists['Equip Abilities'] ?? null, snapshot.changeArmedAbility]);
 }
 
@@ -410,7 +412,12 @@ export class UeGameAdapter implements GameAdapter, SwapEditor, DamageReader, Dam
             const trails = describeTrails(config);
             return `display=${entries.length ? entries.join(', ') : 'none'}; trails=${trails.length ? trails.join(', ') : 'none'}`;
         }
-        return `equip abilities=${snapshotConfig(config).lists['Equip Abilities']?.length ?? 0}`;
+        const snapshot = snapshotConfig(config);
+        if (part === 'passive') {
+            const passives = (snapshot.lists['Equip Passive Abilities'] ?? []).map(shortName);
+            return `equip passives=[${passives.join(', ')}]`;
+        }
+        return `equip abilities=${snapshot.lists['Equip Abilities']?.length ?? 0}`;
     }
 
     saveOriginal(path: string, part: SwapPart): void {
@@ -478,6 +485,11 @@ export class UeGameAdapter implements GameAdapter, SwapEditor, DamageReader, Dam
 
     readArt(path: string): ArtSnapshot {
         return readArtConfig(this.requireObject(path), path);
+    }
+
+    readArtAsset(asset: AssetRef): ArtSnapshot | null {
+        const object = this.loadObject(asset.path);
+        return object ? readArtConfig(object, asset.path) : null;
     }
 
     // ---- DamageReader ----

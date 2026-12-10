@@ -180,4 +180,16 @@ describe('UeGameAdapter.readArt', () => {
         expect(path).toBe('/W/Weapon_X.Weapon_X');
         expect(adapter.readArt(path!).equipTags).toEqual(['Weapon.Sword']);
     });
+
+    it('reads an asset found by the scan, and returns null when it cannot load', () => {
+        resetFake();
+        fake.registry = makeRegistry();
+        fake.registryAssets[CONFIG_SEARCH_ROOTS[0]] = [fakeAssetData('/W/Weapon_X', 'Weapon_X', 'PBZ_MainWeaponConfig_C')];
+        fake.loadedAssets.set('/W/Weapon_X.Weapon_X', artConfig());
+        const adapter = new UeGameAdapter();
+        const [asset] = adapter.findWeaponConfigAssets();
+        expect(adapter.readArtAsset(asset)?.equipTags).toEqual(['Weapon.Sword']);
+        fake.loadedAssets.delete(asset.path);
+        expect(adapter.readArtAsset(asset)).toBeNull();
+    });
 });

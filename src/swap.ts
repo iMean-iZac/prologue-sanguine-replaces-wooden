@@ -47,6 +47,13 @@ interface PartText {
 const PART_TEXT: Record<SwapPart, PartText> = {
     moveset: { name: 'swap', relation: 'now uses', noun: 'moveset', checkedField: 'Equip Abilities', logOriginal: false },
     look: { name: 'appearance', relation: 'now looks like', noun: 'look', checkedField: 'Display Data', logOriginal: true },
+    passive: {
+        name: 'reborn passive test',
+        relation: 'now has the passives of',
+        noun: 'passives',
+        checkedField: 'Equip Passive Abilities',
+        logOriginal: true,
+    },
 };
 
 export type SwapState = 'waiting' | 'active' | 'disabled' | 'failed' | 'stopped';

@@ -360,3 +360,35 @@ family removed, so `*_C` means `GA_Hun_<weapon>_C`), and a final
 
 **Stage 1 passes** when A1-0 to A1-4 pass. Send every line containing `art[` or `art ` from
 `loader.log` with the result: they decide how stage 2 rebinds the Art.
+
+## v1.2.0 stage 1, round 2: Weapon Art probe 2 and the Reborn passive test
+
+Round 1 found that the Weapon Art is one ability tagged `Ability.Action.Hun.CombatArt.Atk01` on every
+weapon, outside `Weapon Combos`. The buff (`GA_Hun_Tang_Buff`) is on the heavy attack while the stance
+key is held and needs `CharacterState.WeaponUpgrade.Tang.CanBuff`; the Wooden Sanguine doesn't have it.
+`GA_Hun_HeiMoShang_Reborn` is bound to no input, and the Prologue's passive
+`GA_HeiMoShang_RebornPassive` is not copied by the swap. The swapped Wooden Sanguine showed no recast.
+
+Probe 2 (`art-probe.2`) changes the log and adds one test toggle:
+
+- one `art summary <config> (original|swapped): art=[...] buff=[...] recast=[...] passives=[...]` line
+  per config (each ability with `on <InputAction>` or `unbound`, and its required tags); the full
+  input and ability dump only appears with debug logging;
+- `art scan: N other weapon config(s), 4 per tick`, then one `art scan <config>: ...` line for each
+  other main weapon config that has a buff, a recast (Reborn) or passive abilities, then
+  `art scan done: N config(s) read, K with buff/recast/passives, F failed; art tags=[...]`;
+- Mods Menu toggle **Reborn passive (test)** (key `RebornPassiveTest`, Off by default, needs a save
+  reload). On: the Wooden Sanguine also gets the Prologue's `Equip Passive Abilities`. The log says
+  `reborn passive test applied: ...` and, when turned off again, `restored original passives on ...`.
+
+| ID | Case | Steps | Expected result |
+| --- | --- | --- | --- |
+| A2-0 | Start | Quit the game fully. Replace `ProjectPBZ/PBZModLoader/mods/prologue-sanguine-replaces-wooden/` with this build. Start the game and wait 30 seconds on the main menu. | `started (v1.1.0+art-probe.2, ...)`, four `art summary` lines, `art probe done: 4 of 4`, `art scan: N other weapon config(s)` and `art scan done: ...`. No `[ERROR]`, no `art probe failed`. |
+| A2-1 | Short log | Look at the `art` lines in the watch-log. | About 4 summary lines, 1 to 3 `art diff` lines, the scan lines and the two done lines. No `input IA_...` or `ability GA_...` lines. |
+| A2-2 | Scan complete | Search for `art scan done`. | `0 failed` (or only a few), and the `art tags=[...]` list. Send all `art scan` lines. |
+| A2-3 | Toggle off (default) | Open Mods Menu: **Reborn passive (test)** is Off. Load the Wooden Sanguine save (don't save). Use the Weapon Art twice, then hold the stance key and press the heavy attack. | No `reborn passive test applied` line. Same behaviour as round 1 (no recast). |
+| A2-4 | Toggle on | In Mods Menu turn **Reborn passive (test)** On. Go back to the title screen and load the save again (don't save). Repeat the A2-3 inputs. | `reborn passive test applied: ...` with the original passives logged. Note what each input does: buff? recast? |
+| A2-5 | Toggle off again | Turn **Reborn passive (test)** Off, reload the save (don't save). | `restored original passives on Weapon_Hun_WoodenSword`. Behaviour back to A2-3. |
+| A2-6 | Hot reload | In the world, press **Alt+F5** and wait 30 seconds. | `stopped after N tick(s)`, a new `started (...)`, the summary lines, `art probe done`, `art scan done`, then `reload complete`. No `reload blocked`, no `[ERROR]`. |
+
+**Round 2 passes** when A2-0 to A2-6 pass. A2-4 says whether the Reborn passive brings the recast.

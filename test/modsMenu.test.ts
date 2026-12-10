@@ -59,7 +59,7 @@ describe('ModsMenuSettings', () => {
     it('registers on the first tick with the saved values and calls the mod only when they differ from the defaults', () => {
         const { menu } = fakeMenu();
         const { settings, tick, changes } = setup(() => ({ PBZModsMenu: menu }));
-        expect(tick()).toEqual([`${P} [INFO] settings: registered with Mods Menu 1.4.0 (API 5): Enabled=true Look=true DamageScale=1.00`]);
+        expect(tick()).toEqual([`${P} [INFO] settings: registered with Mods Menu 1.4.0 (API 5): Enabled=true Look=true DamageScale=1.00 RebornPassiveTest=false`]);
         expect(settings.getState()).toBe('registered');
         expect(changes).toEqual([]);
         expect(menu.register).toHaveBeenCalledTimes(1);
@@ -71,9 +71,9 @@ describe('ModsMenuSettings', () => {
     it('applies saved values that differ from the defaults at registration', () => {
         const { menu } = fakeMenu({ saved: { Look: 'Off' } });
         const { settings, tick, changes } = setup(() => ({ PBZModsMenu: menu }));
-        expect(tick()).toEqual([`${P} [INFO] settings: registered with Mods Menu 1.4.0 (API 5): Enabled=true Look=false DamageScale=1.00`]);
-        expect(changes).toEqual([{ enabled: true, look: false, damageScale: 1 }]);
-        expect(settings.current()).toEqual({ enabled: true, look: false, damageScale: 1 });
+        expect(tick()).toEqual([`${P} [INFO] settings: registered with Mods Menu 1.4.0 (API 5): Enabled=true Look=false DamageScale=1.00 RebornPassiveTest=false`]);
+        expect(changes).toEqual([{ enabled: true, look: false, damageScale: 1, rebornPassive: false }]);
+        expect(settings.current()).toEqual({ enabled: true, look: false, damageScale: 1, rebornPassive: false });
     });
 
     it('passes each saved change to the mod and logs it', () => {
@@ -82,7 +82,7 @@ describe('ModsMenuSettings', () => {
         tick();
         save({ Enabled: false });
         expect(flush()).toEqual([`${P} [INFO] settings changed: Enabled true -> false`]);
-        expect(changes).toEqual([{ enabled: false, look: true, damageScale: 1 }]);
+        expect(changes).toEqual([{ enabled: false, look: true, damageScale: 1, rebornPassive: false }]);
         save({ Enabled: false });
         expect(flush()).toEqual([]);
         expect(changes).toHaveLength(1);
@@ -122,7 +122,7 @@ describe('ModsMenuSettings', () => {
     it('uses the defaults after the wait when there is no menu, once', () => {
         const { settings, tick, changes } = setup(() => ({}));
         expect(tick(MODS_MENU_WAIT_TICKS - 1)).toEqual([]);
-        expect(tick()).toEqual([`${P} [INFO] settings: Mods Menu not found after 30 s; using defaults (Enabled=true Look=true DamageScale=1.00)`]);
+        expect(tick()).toEqual([`${P} [INFO] settings: Mods Menu not found after 30 s; using defaults (Enabled=true Look=true DamageScale=1.00 RebornPassiveTest=false)`]);
         expect(settings.getState()).toBe('defaults');
         expect(tick(5)).toEqual([]);
         expect(changes).toEqual([]);
@@ -132,7 +132,7 @@ describe('ModsMenuSettings', () => {
         const { settings, tick } = setup(() => {
             throw new Error('boom');
         });
-        expect(tick()).toEqual([`${P} [ERROR] settings: reading globalThis.PBZModsMenu failed (Error: boom); using defaults (Enabled=true Look=true DamageScale=1.00)`]);
+        expect(tick()).toEqual([`${P} [ERROR] settings: reading globalThis.PBZModsMenu failed (Error: boom); using defaults (Enabled=true Look=true DamageScale=1.00 RebornPassiveTest=false)`]);
         expect(settings.getState()).toBe('defaults');
     });
 
@@ -140,7 +140,7 @@ describe('ModsMenuSettings', () => {
         const old = { version: '0.9.8', api: { version: 2, has: () => false } };
         const { tick } = setup(() => ({ PBZModsMenu: old }));
         expect(tick()).toEqual([
-            `${P} [WARN] settings: Mods Menu 0.9.8 has no register() (Mods Menu 1.0.0 or later is needed); using defaults (Enabled=true Look=true DamageScale=1.00)`,
+            `${P} [WARN] settings: Mods Menu 0.9.8 has no register() (Mods Menu 1.0.0 or later is needed); using defaults (Enabled=true Look=true DamageScale=1.00 RebornPassiveTest=false)`,
         ]);
         const noApi = setup(() => ({ PBZModsMenu: {} }));
         expect(noApi.tick()[0]).toContain('Mods Menu ? has no register()');
@@ -152,7 +152,7 @@ describe('ModsMenuSettings', () => {
         const { settings, tick } = setup(() => ({ PBZModsMenu: menu }));
         expect(tick()).toEqual([
             `${P} [WARN] settings: Mods Menu issue: requires: this Mods Menu 1.1.2 lacks apply`,
-            `${P} [WARN] settings: Mods Menu 1.4.0 refused the entry; using defaults (Enabled=true Look=true DamageScale=1.00)`,
+            `${P} [WARN] settings: Mods Menu 1.4.0 refused the entry; using defaults (Enabled=true Look=true DamageScale=1.00 RebornPassiveTest=false)`,
         ]);
         expect(settings.getState()).toBe('defaults');
     });
@@ -180,7 +180,7 @@ describe('ModsMenuSettings', () => {
         }));
         const { settings, tick } = setup(() => ({ PBZModsMenu: menu }));
         expect(tick()).toEqual([
-            `${P} [ERROR] settings: registering with Mods Menu 1.4.0 failed (Error: subscribe boom); using defaults (Enabled=true Look=true DamageScale=1.00)`,
+            `${P} [ERROR] settings: registering with Mods Menu 1.4.0 failed (Error: subscribe boom); using defaults (Enabled=true Look=true DamageScale=1.00 RebornPassiveTest=false)`,
         ]);
         expect(menu.unregister).toHaveBeenCalledWith(MENU_ID);
         expect(settings.getState()).toBe('defaults');

@@ -62,3 +62,19 @@ jobs:
           archive: false
           if-no-files-found: error
           retention-days: 14
+
+      # Dev build only: the same zip plus the in-game dev tools (watch-log.ps1) from a pinned,
+      # hash-checked release of iMean-iZac/pbz-test-round-page-skill. The release zip above is unchanged.
+      - name: Fetch the dev tools (pinned release, SHA-256 checked)
+        run: node scripts/fetch-dev-tools.cjs release-check/dev-tools.zip
+
+      - name: Package the dev zip (release zip + dev tools)
+        run: scripts/package-dev.sh "release-check/$MOD_ID-ci-$GITHUB_SHA.zip" release-check/dev-tools.zip "release-check/$MOD_ID-dev-$GITHUB_SHA.zip"
+
+      - name: Upload the dev zip (for test rounds only)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: release-check/${{ env.MOD_ID }}-dev-${{ github.sha }}.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 14

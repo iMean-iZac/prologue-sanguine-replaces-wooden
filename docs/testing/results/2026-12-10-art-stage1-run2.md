@@ -34,7 +34,12 @@
 - **Two-step Arts exist:** `Weapon_Hun_ChiZheCanJian` has `GA_Hun_ChiZheCanJian_C`, `_C_ToZui` (needs
   `HuaQianXiao.PreZui`) and `_C_Zui` (needs `HuaQianXiao.ZuiJian`); `Weapon_Hun_LuanYing_Evolution` has a
   second Art needing `LuanYing.SnapSoul`.
-- **Art tags seen:** `CombatArt.Atk01`, `Atk02`, `Atk03`, `JueYing.Air`. The Atk02/Atk03 owners and the
-  Reborn details were cut off: lines over about 940 characters are cut by the logger.
+- **Art tags seen:** `CombatArt.Atk01`, `Atk02`, `Atk03`, `JueYing.Air`. The configs with Atk02/Atk03 were
+  not logged (they have no buff, recast or passive). Long lines are wrapped onto continuation lines, not cut.
+- **Reborn:** `GA_Hun_HeiMoShang_Reborn` (tag `Ability.Action.Hun.HeiMoShang.Reborn`) is unbound on both
+  HeiMoShang configs.
+- **Later in the session** (same log): Enabled off/on and Look off/on all logged and needed a reload as
+  expected. The last load had Look off, so the Wooden Sanguine's own trails were back. The Prologue config has
+  no trails of its own (all `none`): its trail comes from the Prologue blade itself.
 
 Full log: project files `v1.2.0-art/stage1-run2-watch-log.txt`.

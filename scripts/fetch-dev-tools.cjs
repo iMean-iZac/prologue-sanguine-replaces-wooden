@@ -15,8 +15,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const REPO = 'iMean-iZac/pbz-test-round-page-skill';
-const TAG = 'v1.2.0';
-const SHA256 = '4aae13c2b7c778739ac71e55115cf440fb215b759debdd32bdfcc68d61a22117';
+const TAG = 'v1.2.1';
+const SHA256 = 'c6807f1137bff8d4c7955e4aba06b9e5c1570d023a8cc8f1fded439fe76a15fe';
 const ASSET = `pbz-dev-tools-${TAG}.zip`;
 const URL = `https://github.com/${REPO}/releases/download/${TAG}/${ASSET}`;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DamageEditor, DamageReader, GameAdapter, MultiplierValues, SwapEditor } from '../src/game';
-import { MOD_VERSION, startMod, TICK_MS } from '../src/mod';
+import { ArtReader, DamageEditor, DamageReader, GameAdapter, MultiplierValues, SwapEditor } from '../src/game';
+import { BUILD_TAG, MOD_VERSION, startMod, TICK_MS } from '../src/mod';
 
 const PREFIX = '[PBZMOD] prologue-sanguine-replaces-wooden';
 
@@ -12,7 +12,9 @@ function setup(options: { debug?: boolean; registryReady?: boolean } = {}) {
         'Weapon Attack Multipliers': [['PhysicalDamage', 0.8], ['AngerDamage', 0.8]],
         'Weapon Attack Multipliers Normalized': [['PhysicalDamage', 1.12]],
     };
-    const game: GameAdapter & SwapEditor & DamageReader & DamageEditor = {
+    const game: GameAdapter & SwapEditor & DamageReader & DamageEditor & ArtReader = {
+        readArt: vi.fn((path: string) => ({ path, equipTags: [], inputs: [], abilities: [], errors: [] })),
+        readArtAsset: vi.fn(() => null),
         readPlayer: vi.fn(() => ({
             status: 'no-game-instance' as const,
             map: '',
@@ -80,7 +82,7 @@ describe('startMod', () => {
     it('logs the version and the swap rule, and schedules the tick', () => {
         const { lines, setIntervalFn } = setup();
         expect(lines).toEqual([
-            `${PREFIX} [INFO] started (v${MOD_VERSION}, tick=${TICK_MS}ms): swap target=Weapon_Hun_WoodenSword source=Weapon_Hun_HeiMoShang_Prologue, look target=Weapon_Hun_WoodenSword source=Weapon_Hun_HeiMoShang_Prologue`,
+            `${PREFIX} [INFO] started (v${MOD_VERSION}${BUILD_TAG ? `+${BUILD_TAG}` : ''}, tick=${TICK_MS}ms): swap target=Weapon_Hun_WoodenSword source=Weapon_Hun_HeiMoShang_Prologue, look target=Weapon_Hun_WoodenSword source=Weapon_Hun_HeiMoShang_Prologue`,
         ]);
         expect(setIntervalFn).toHaveBeenCalledWith(expect.any(Function), TICK_MS);
     });
@@ -153,7 +155,7 @@ describe('startMod', () => {
         });
         // Registered before the first tick, with Enabled off: nothing is swapped.
         expect(menu.register).toHaveBeenCalledTimes(1);
-        expect(lines).toContain(`${PREFIX} [INFO] settings: registered with Mods Menu 1.4.0 (API 5): Enabled=false Look=true DamageScale=1.00`);
+        expect(lines).toContain(`${PREFIX} [INFO] settings: registered with Mods Menu 1.4.0 (API 5): Enabled=false Look=true DamageScale=1.00 RebornPassiveTest=false`);
         callback?.();
         callback?.();
         expect(game.copyFields).not.toHaveBeenCalled();

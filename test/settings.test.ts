@@ -15,25 +15,36 @@ import {
 
 describe('settings', () => {
     it('defaults to v1.0: moveset and look on', () => {
-        expect(DEFAULT_SETTINGS).toEqual({ enabled: true, look: true, damageScale: 1 });
-        expect(activeParts(DEFAULT_SETTINGS)).toEqual({ moveset: true, look: true });
+        expect(DEFAULT_SETTINGS).toEqual({ enabled: true, look: true, damageScale: 1, rebornPassive: false });
+        expect(activeParts(DEFAULT_SETTINGS)).toEqual({ moveset: true, look: true, passive: false });
         expect(activeScale(DEFAULT_SETTINGS)).toBe(1);
     });
 
     it('turns the look off with Enabled, whatever Look says', () => {
-        expect(activeParts({ enabled: false, look: true, damageScale: 1 })).toEqual({ moveset: false, look: false });
-        expect(activeParts({ enabled: true, look: false, damageScale: 1 })).toEqual({ moveset: true, look: false });
+        expect(activeParts({ enabled: false, look: true, damageScale: 1, rebornPassive: false })).toEqual({ moveset: false, look: false, passive: false });
+        expect(activeParts({ enabled: true, look: false, damageScale: 1, rebornPassive: false })).toEqual({ moveset: true, look: false, passive: false });
+        expect(activeParts({ enabled: true, look: true, damageScale: 1, rebornPassive: true })).toEqual({ moveset: true, look: true, passive: true });
+        expect(activeParts({ enabled: false, look: true, damageScale: 1, rebornPassive: true })).toEqual({ moveset: false, look: false, passive: false });
+    });
+
+    it('reads the test toggle, and a missing one silently keeps the current value', () => {
+        const current = { ...DEFAULT_SETTINGS };
+        expect(readSettings({ Enabled: 'On', Look: 'On', DamageScale: 1, RebornPassiveTest: 'On' }, current)).toEqual({
+            settings: { ...current, rebornPassive: true },
+            rejected: [],
+        });
+        expect(readSettings({ Enabled: 'On', Look: 'On', DamageScale: 1 }, current)).toEqual({ settings: current, rejected: [] });
     });
 
     it('uses the damage scale only while enabled', () => {
-        expect(activeScale({ enabled: true, look: true, damageScale: 0.75 })).toBe(0.75);
-        expect(activeScale({ enabled: false, look: true, damageScale: 0.75 })).toBe(1);
+        expect(activeScale({ enabled: true, look: true, damageScale: 0.75, rebornPassive: false })).toBe(0.75);
+        expect(activeScale({ enabled: false, look: true, damageScale: 0.75, rebornPassive: false })).toBe(1);
     });
 
     it('describes and diffs settings with their menu keys', () => {
-        expect(describeSettings({ enabled: true, look: false, damageScale: 0.75 })).toBe('Enabled=true Look=false DamageScale=0.75');
-        expect(diffSettings(DEFAULT_SETTINGS, { enabled: true, look: false, damageScale: 1 })).toEqual(['Look true -> false']);
-        expect(diffSettings(DEFAULT_SETTINGS, { ...DEFAULT_SETTINGS, damageScale: 0.75 })).toEqual(['DamageScale 1.00 -> 0.75']);
+        expect(describeSettings({ enabled: true, look: false, damageScale: 0.75, rebornPassive: false })).toBe('Enabled=true Look=false DamageScale=0.75 RebornPassiveTest=false');
+        expect(diffSettings(DEFAULT_SETTINGS, { enabled: true, look: false, damageScale: 1, rebornPassive: false })).toEqual(['Look true -> false']);
+        expect(diffSettings(DEFAULT_SETTINGS, { ...DEFAULT_SETTINGS, damageScale: 0.75, rebornPassive: false })).toEqual(['DamageScale 1.00 -> 0.75']);
         expect(diffSettings(DEFAULT_SETTINGS, DEFAULT_SETTINGS)).toEqual([]);
     });
 
@@ -71,7 +82,7 @@ describe('settings', () => {
 
     it('reads every value from an object by menu key', () => {
         expect(readSettings({ Enabled: false, Look: 'Off', DamageScale: 0.75 }, DEFAULT_SETTINGS)).toEqual({
-            settings: { enabled: false, look: false, damageScale: 0.75 },
+            settings: { enabled: false, look: false, damageScale: 0.75, rebornPassive: false },
             rejected: [],
         });
         // The file keeps plain numbers; a hand-edited text number counts too.
@@ -79,7 +90,7 @@ describe('settings', () => {
     });
 
     it('keeps the current value for a missing or invalid one, and says so', () => {
-        const current = { enabled: false, look: true, damageScale: 0.75 };
+        const current = { enabled: false, look: true, damageScale: 0.75, rebornPassive: false };
         expect(readSettings({ Enabled: 'abc', DamageScale: 'big' }, current)).toEqual({
             settings: current,
             rejected: [
@@ -93,11 +104,11 @@ describe('settings', () => {
 
     it('clamps a damage scale outside the slider range, and says so', () => {
         expect(readSettings({ Enabled: true, Look: true, DamageScale: 3 }, DEFAULT_SETTINGS)).toEqual({
-            settings: { enabled: true, look: true, damageScale: 1.5 },
+            settings: { enabled: true, look: true, damageScale: 1.5, rebornPassive: false },
             rejected: ['DamageScale=3 is outside 0.50 to 1.50; using 1.50'],
         });
         expect(readSettings({ Enabled: true, Look: true, DamageScale: 0.1 }, DEFAULT_SETTINGS)).toEqual({
-            settings: { enabled: true, look: true, damageScale: 0.5 },
+            settings: { enabled: true, look: true, damageScale: 0.5, rebornPassive: false },
             rejected: ['DamageScale=0.1 is outside 0.50 to 1.50; using 0.50'],
         });
         expect(readSettings({ Enabled: true, Look: true, DamageScale: 1.5 }, DEFAULT_SETTINGS).rejected).toEqual([]);
@@ -118,7 +129,10 @@ describe('settings', () => {
             ['Enabled', 'toggle', true, 'load'],
             ['Look', 'toggle', true, 'load'],
             ['DamageScale', 'number', 1, 'now'],
+            ['RebornPassiveTest', 'toggle', false, 'load'],
         ]);
+        expect(d.settings[3].enabledWhen).toEqual({ key: 'Enabled', equals: true });
+        expect(String(d.settings[3].help)).toContain('GA_HeiMoShang_RebornPassive');
         expect(d.settings[1].enabledWhen).toEqual({ key: 'Enabled', equals: true });
         expect(String(d.settings[2].help)).toContain('no reload needed');
         expect(String(d.settings[2].help)).not.toMatch(/Reload your save/);

@@ -44,6 +44,7 @@ Nothing to do: hold the Wooden Sanguine. With Mods Menu, open **Settings > Mods 
 
 ## Known issues
 
+- **Tempered Sanguine:** once the default Sanguine is tempered into Infernal Rouge, the Wooden Sanguine becomes Infernal Rouge too: its Weapon Art gets Infernal Rouge's buff and recast attack. The game unlocks this from your tempering progress, not from the weapon, and the Prologue Sanguine's moveset is the same one Infernal Rouge uses.
 - Turning the mod or the look on or off during play needs a save reload (without saving). The game sets up a weapon's moves when it goes into a slot, and the mod never moves weapons between slots.
 - The Wooden Sanguine keeps its own sounds, name and inventory picture.
 

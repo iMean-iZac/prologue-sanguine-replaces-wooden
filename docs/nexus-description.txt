@@ -35,6 +35,13 @@ Open [b]Settings > Mods Menu[/b], or press F9 in the world.
 [/list]
 A toggle changed during play shows after you reload your save (without saving).
 
+[size=4][b]Known issues[/b][/size]
+[list]
+[*][b]Tempered Sanguine:[/b] once the default Sanguine is tempered into Infernal Rouge, the Wooden Sanguine becomes Infernal Rouge too: its Weapon Art gets Infernal Rouge's buff and recast attack. The game unlocks this from your tempering progress, not from the weapon, and the Prologue Sanguine's moveset is the same one Infernal Rouge uses.
+[*]Turning the mod or the look on or off during play needs a save reload (without saving).
+[*]The Wooden Sanguine keeps its own sounds, name and inventory picture.
+[/list]
+
 [size=4][b]Tested with[/b][/size]
 [list]
 [*]Phantom Blade Zero, Steam build 26936481
